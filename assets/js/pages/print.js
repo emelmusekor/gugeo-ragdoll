@@ -403,7 +403,7 @@
     var titleEl = document.getElementById('toolbar-title');
     if (!sheet) {
       titleEl.textContent = '학습지를 찾을 수 없어요';
-      root.appendChild(h('p', { style: { textAlign: 'center', padding: '60px 20px' } }, '주소가 올바르지 않아요. ', h('a', { href: 'index.html#shelf', style: { textDecoration: 'underline' } }, '학습지 서랍'), '에서 다시 골라 주세요.'));
+      root.appendChild(h('p', { style: { textAlign: 'center', padding: '60px 20px' } }, '주소가 올바르지 않아요. ', h('a', { href: 'index.html#/list', style: { textDecoration: 'underline' } }, '목록'), '에서 다시 골라 주세요.'));
       document.getElementById('print-btn').hidden = true;
       return;
     }

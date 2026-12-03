@@ -356,13 +356,12 @@
         h(
           'section',
           { class: 'sv-sec sv-oral', id: 'sec-oral' },
-          h('h2', { class: 'sv-h2' }, h('span', { class: 'sv-num is-oral' }, '말'), h('span', null, '면접으로 말해 보기')),
-          h('p', { class: 'sv-lead' }, '고르는 문제로 끝내지 말고, 이 단원에서 배운 것을 내 말로 설명해 보세요. 준비 시간에 뼈대를 세우고, 시간 안에 말로 답한 뒤 스스로 돌아봐요.'),
+          h('h2', { class: 'sv-h2' }, h('span', { class: 'sv-num is-oral' }, '말'), h('span', null, '말로 답하기')),
           oralList.length > 1 ? oralTabs : null,
           oralBox
         )
       );
-      railItems.push({ id: 'sec-oral', label: '면접으로 말해 보기' });
+      railItems.push({ id: 'sec-oral', label: '말로 답하기' });
       showOral(0);
     }
 

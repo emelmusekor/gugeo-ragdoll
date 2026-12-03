@@ -113,7 +113,7 @@
   function bandKeys() {
     return (ST.bandOrder || Object.keys(ST.bands))
       .filter(function (k) {
-        return BAND_INFO[k];
+        return BAND_INFO[k] && bandUnits(k).length;
       })
       .slice()
       .reverse();
@@ -175,12 +175,11 @@
         html: '안녕? 나는 랙돌 고양이 <b>' + App.esc(App.config.cat) + '</b>야.<br>' + (name ? '<b>' + App.esc(name) + '</b>' + H.josa(name, '아/야') + ', ' : '') + '나랑 같이 국어 공부하자!',
       })
     );
-    var steps = h('ol', { class: 'steps' }, h('li', { html: '<b>학년과 학기</b>를 골라요.' }), h('li', { html: '<b>단원 두루마리</b>를 펼쳐요.' }), h('li', { html: '그림을 눌러 보고 <b>확인 문제</b>를 풀면 발도장 꾹!' }));
 
     var left = page('left', {
       running: '처음',
       no: 1,
-      body: [hello, steps, progressBox('모은 발도장', doneCount(all), all.length), h('p', { class: 'note-line' }, '공부한 기록은 이 기기에만 저장돼요. 표지에 이름을 써 두면 ' + App.config.cat + '가 이름을 불러 줘요.')],
+      body: [hello, progressBox('모은 발도장', doneCount(all), all.length)],
     });
 
     var rightBody = [title('어디부터 할까요?')];
@@ -225,10 +224,7 @@
         })
       );
     });
-    tiles.appendChild(pick({ tile: true, tone: 'tone-coral', no: '말', title: '면접 연습실', meta: (App.interviews || []).length ? App.interviews.length + '문항' : '말로 답하기', tip: '제시문을 읽고 질문에 말로 답하는 연습', href: 'interview.html' }));
-    tiles.appendChild(pick({ tile: true, tone: 'tone-mint', no: '지도', title: '교육과정 지도', meta: '성취기준 한눈에', tip: '단원과 성취기준이 어떻게 이어지는지 한눈에 보기', href: '#/map' }));
     rightBody.push(tiles);
-    rightBody.push(h('p', { class: 'note-line' }, '고등 공통국어부터 중학교, 초등학교까지 학년을 고르면 학기와 단원이 나와요.'));
 
     if (marks.length) {
       rightBody.push(h('p', { class: 'note-line' }, '책갈피를 끼운 단원'));

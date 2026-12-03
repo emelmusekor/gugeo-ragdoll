@@ -3,14 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>국어랙돌 — 고등 공통국어부터 초등 국어까지, 움직이는 그림으로</title>
-    <meta
-      name="description"
-      content="랙돌 고양이 솜이와 함께하는 국어. 고등학교 공통국어1·2부터 중학교, 초등학교 1학년까지 2022 개정 교육과정 성취기준에 맞춘 단원별 두루마리, 움직이는 그림, 확인 문제, 인쇄 학습지를 가입 없이 무료로."
-    />
+    <title>국어랙돌 — 읽고, 말로 답하는 국어</title>
+    <meta name="description" content="제시문을 읽고 질문에 말로 답하는 국어 면접·서술형 연습. 고등 공통국어와 중학교 국어." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="국어랙돌 — 고등 공통국어부터 초등 국어까지, 움직이는 그림으로" />
-    <meta property="og:description" content="랙돌 고양이 솜이와 함께하는 고·중·초 국어. 고등 공통국어부터 초등 첫 글자까지, 교육과정 성취기준에 맞춘 단원 두루마리와 인쇄 학습지를 무료로." />
+    <meta property="og:title" content="국어랙돌 — 읽고, 말로 답하는 국어" />
+    <meta property="og:description" content="제시문을 읽고 질문에 말로 답하는 국어 면접·서술형 연습. 고등 공통국어와 중학교 국어." />
     <meta name="theme-color" content="#fbf7ee" />
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,207 +17,31 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/base.css" />
-    <link rel="stylesheet" href="assets/css/cover.css" />
-    <link rel="stylesheet" href="assets/css/widgets.css" />
-    <link rel="stylesheet" href="assets/css/widgets-play.css" />
-    <link rel="stylesheet" href="assets/css/landing.css" />
+    <link rel="stylesheet" href="assets/css/oral.css" />
+    <link rel="stylesheet" href="assets/css/interview.css" />
   </head>
-  <body id="top">
-    <header class="site-head">
-      <div class="wrap">
-        <a class="logo" href="#top" aria-label="국어랙돌 처음으로">
-          <span data-yarn></span><span data-brand="brand">국어랙돌</span>
-        </a>
-        <nav class="site-nav" aria-label="주요 메뉴">
-          <a href="interview.html">면접 연습실</a>
-          <a href="handbook.html#/band/high">고등 공통국어</a>
-          <a href="handbook.html#/band/7-9">중학교</a>
-          <a href="handbook.html#/home">초등</a>
-          <a href="#shelf" data-filter="all">학습지 서랍</a>
-          <a href="maru.html">마루</a>
-        </nav>
-        <a class="btn small" href="handbook.html" id="continue-btn">공책 펴기</a>
-      </div>
+  <body class="iv-page">
+    <header class="iv-top">
+      <a class="iv-logo" href="#/" aria-label="처음으로"><span data-yarn></span><span data-brand="brand">국어랙돌</span></a>
+      <div class="iv-band" id="iv-band" role="tablist" aria-label="학교급"></div>
+      <a class="iv-top-link" href="#/list">목록</a>
     </header>
 
-    <main>
-      <!-- ───── 첫 화면 ───── -->
-      <section class="hero" id="hero">
-        <canvas class="hero-play" aria-hidden="true"></canvas>
-        <div class="wrap hero-inner">
-          <div class="hero-cat" id="hero-cat" data-cat="sit"></div>
-          <h1 class="hero-title">
-            <span class="sr-only" data-brand="brand">국어랙돌</span>
-            <span class="wongoji" aria-hidden="true" id="hero-wordmark"></span>
-          </h1>
-          <p class="hero-tag">고등 공통국어부터 초등까지 · 국어를 <strong>움직이는 그림</strong>으로</p>
-          <div class="hero-cta">
-            <a class="btn" href="handbook.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.6-.9 5.3-.6 8 1v12c-2.7-1.6-5.4-1.9-8-1zM20 5.5c-2.6-.9-5.3-.6-8 1v12c2.7-1.6 5.4-1.9 8-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              공책 펼치기
-            </a>
-            <a class="btn ghost" href="interview.html">🎙 면접 연습실</a>
-          </div>
-          <p class="hero-note">가입 없이 전부 무료 · 2022 개정 교육과정 성취기준 연동</p>
+    <main class="iv-main" id="iv-main" aria-live="polite"></main>
 
-          <div class="hero-toy" aria-live="polite">
-            <p class="hero-toy-hint">털실 공을 톡 쳐서 <b class="c">자음자</b>와 <b class="v">모음자</b>를 차례로 맞혀 보세요. 글자가 돼요!</p>
-            <div class="wongoji hero-strip" id="hero-strip" aria-label="털실 공으로 만든 글자"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───── 면접 연습실 ───── -->
-      <section class="iv-intro" id="iv-intro">
-        <div class="wrap iv-intro-inner">
-          <div class="iv-intro-copy">
-            <p class="eyebrow">면 접 &nbsp;연 습 실</p>
-            <h2 class="display">고르는 시험에서,<br />말로 증명하는 시험으로</h2>
-            <p>
-              제시문을 읽고 내 말로 요약하고, 근거를 들어 견해를 밝히고, 꼬리 질문에 바로 답하는 힘. 대입 제시문 면접과 서술형 평가가 묻는 건 결국 이것이에요.
-              고등 공통국어와 중학교 단원에서 뽑은 문항으로 준비 시간과 답변 시간을 재며 연습해요.
-            </p>
-            <ul class="iv-intro-list">
-              <li><b>질문을 듣고</b> 준비 시간 동안 답변 뼈대를 메모해요</li>
-              <li><b>말로 답하면</b> 받아 적고 녹음해 다시 들을 수 있어요. 글로 써도 돼요</li>
-              <li><b>답을 마치면</b> 빠진 요소를 점검하고 꼬리 질문에 답한 뒤 예시 답변과 견줘요</li>
-            </ul>
-            <div class="iv-intro-cta">
-              <a class="btn" href="interview.html">면접 연습실 열기 →</a>
-              <a class="btn ghost" href="interview.html#/mock/high">모의 면접 3문항</a>
-              <a class="iv-intro-print" href="print.html?sheet=interview-high" target="_blank" rel="noopener">🖨 질문 카드 인쇄</a>
-            </div>
-          </div>
-          <a class="iv-intro-card" href="interview.html" aria-label="면접 연습실 열기">
-            <span class="iv-intro-cat" data-cat="head" data-mood="think"></span>
-            <span class="iv-intro-q"><small>면접관 솜이</small>제시문의 주장을 한 문장으로 요약하고, 그 주장을 뒷받침하는 근거가 타당한지 평가해 보세요.</span>
-            <span class="iv-intro-timer"><span>준비 시간</span><b>1:58</b></span>
-            <span class="iv-intro-bar"><i></i></span>
-            <span class="iv-intro-points">
-              <span class="is-on">✓ 주장을 한 문장으로 요약했다</span>
-              <span class="is-on">✓ 근거의 약점을 이유와 함께 짚었다</span>
-              <span>○ 숨은 전제를 짚었다</span>
-            </span>
-          </a>
-        </div>
-      </section>
-
-      <!-- ───── 쉼터: 솜이네 마루 ───── -->
-      <section class="maru-intro" id="maru-intro">
-        <div class="wrap">
-          <a class="maru-card" href="maru.html" aria-label="솜이네 마루로 놀러 가기">
-            <div class="maru-scene" data-scene="maru"></div>
-            <div class="maru-copy">
-              <p class="eyebrow">솜 이 네 &nbsp;마 루</p>
-              <h2 class="display">공부하다 쉬고 싶을 땐,<br />솜이네 마루에서 놀다 가요</h2>
-              <p>솜이랑 끝말잇기 한 판, 초성 퀴즈 한 판. 오늘 떠오른 말로 삼행시를 지어 빨랫줄에 걸어 두고 가도 좋아요.</p>
-              <div class="maru-cta">
-                <span class="btn coral">마루로 놀러 가기 →</span>
-                <span class="maru-small">설치 없이 브라우저에서 바로</span>
-              </div>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- ───── 국어 공책(핸드북) ───── -->
-      <section class="book-intro" id="book-intro">
-        <div class="wrap book-intro-top">
-          <div class="book-copy">
-            <p class="eyebrow">국 어 &nbsp;공 책</p>
-            <h2 class="display">고등 공통국어부터 초등 첫 글자까지,<br />단원마다 두루마리 한 장</h2>
-            <p class="lead">
-              공책을 펴고 학년과 학기를 고르면 단원이 두루마리로 펼쳐져요. 움직이는 그림을 눌러 보고, 소리로 듣고, 확인 문제로 바로 익혀요.
-            </p>
-            <ul class="book-points">
-              <li><b>2022 개정 교육과정</b> 고등 공통국어1·2, 중학교 1~3학년, 초등 1~6학년 성취기준을 단원마다 연결했어요</li>
-              <li>고등·중학교 단원은 음운 변동, 문장의 짜임, 문학사, 논증을 <b>정리 표</b>와 움직이는 그림으로 한눈에 보여 줘요</li>
-              <li>초등 단원은 아직 글을 못 읽어도 괜찮아요. <b>설명을 소리로</b> 들려줘요</li>
-              <li>가입 없이 <b>전부 무료</b>, 진도는 이 기기에만 저장돼요</li>
-            </ul>
-            <a class="btn" href="handbook.html">공책 펼치기 →</a>
-          </div>
-          <a class="book-cover-link" href="handbook.html" aria-label="국어 공책 펼치기">
-            <div data-cover></div>
-          </a>
-        </div>
-
-        <div class="wrap">
-          <div class="demo-frame">
-            <div class="demo-rail" id="demo-rail" aria-hidden="true">
-              <span class="is-on">음운 변동의 네 가지 유형</span>
-              <span>교체: 다른 소리로 바뀌어요</span>
-              <span>탈락·첨가·축약</span>
-              <span>발음과 표기에 적용하기</span>
-              <span>한 장 요약</span>
-            </div>
-            <div class="demo-paper">
-              <div class="demo-bar">
-                <span id="demo-crumb">공통국어1 · 3단원 · 음운 변동</span>
-                <span class="demo-live">직접 눌러 보세요</span>
-              </div>
-              <div class="demo-body">
-                <p class="demo-lead" id="demo-lead">어떤 음운이 놓인 자리에 따라 다른 음운으로 바뀌는 현상을 <mark>음운 변동</mark>이라고 해요. 소리가 바뀐 낱말을 네 가지 유형으로 나누어 보세요.</p>
-                <div id="demo-widget"></div>
-              </div>
-            </div>
-          </div>
-          <p class="demo-caption" id="demo-caption">공책 펴기 → 고등 공통국어1 → 3단원 「음운 변동」 두루마리의 움직이는 그림</p>
-        </div>
-
-        <div class="wrap">
-          <div class="domains">
-            <div class="domains-head">
-              <h3 class="display">교육과정과 이렇게 이어져요</h3>
-              <p>
-                고등 공통국어부터 초등까지, 국어과 교육과정의 여섯 영역을 고르게 담았어요. 단원마다 어떤 성취기준을 배우는지 표시해 두었습니다.
-                <a href="handbook.html#/map">교육과정 지도 보기 →</a>
-              </p>
-            </div>
-            <div class="band-switch" id="band-switch" role="tablist" aria-label="학년군 고르기"></div>
-            <div class="domain-grid" id="domain-grid"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───── 학습지 서랍 ───── -->
-      <section class="shelf" id="shelf">
-        <div class="wrap">
-          <p class="eyebrow">학 습 지 &nbsp;서 랍</p>
-          <h2 class="display">화면에서 배운 건, 손으로 한 번 더.</h2>
-          <p class="lead">회원가입 없이 바로 인쇄하거나 PDF로 저장하세요. 따라 쓰기와 받아쓰기부터 토론 준비표, 논증 분석표까지 A4에 맞춰 두었어요.</p>
-          <div class="shelf-filter" id="shelf-filter" role="tablist" aria-label="학습지 종류"></div>
-          <div class="shelf-grid" id="shelf-grid"></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-foot">
-      <div class="wrap">
-        <div class="logo"><span data-yarn></span><span data-brand="brand">국어랙돌</span></div>
-        <p>
-          단원은 2022 개정 국어과 교육과정(교육부 고시 제2022-33호 [별책 5])의 고등학교 ‘공통국어1’, ‘공통국어2’와 중학교 1~3학년·초등학교 1~6학년 ‘국어’ 성취기준에 맞추어 구성했습니다.
-          교과서 본문은 싣지 않았으며, 이 사이트의 글과 그림은 새로 쓰고 그렸습니다. 중·고 문학 단원에 인용한 작품은 옛 문학과 저작권 보호 기간이 끝난 작품입니다.
-        </p>
-        <p>학습 기록과 이름은 서버로 보내지 않고 이 기기의 브라우저에만 저장됩니다.</p>
-      </div>
-    </footer>
+    <footer class="iv-foot">답변과 녹음은 이 기기에만 남아요. 받아쓰기는 브라우저의 음성 인식을 씁니다.</footer>
 
     <script src="assets/js/core/config.js"></script>
     <script src="assets/js/core/dom.js"></script>
     <script src="assets/js/core/hangul.js"></script>
-    <script src="assets/js/core/strokes.js"></script>
     <script src="assets/js/core/cat.js"></script>
-    <script src="assets/js/core/scene.js"></script>
     <script src="assets/js/core/cover.js"></script>
     <script src="assets/js/core/tts.js"></script>
     <script src="assets/js/core/store.js"></script>
     <script src="assets/js/data/standards.js"></script>
-    <script src="assets/js/data/words.js"></script>
     <script src="assets/js/data/units.js"></script>
-    <script src="assets/js/data/sheets.js"></script>
-    <script src="assets/js/widgets/letters.js"></script>
-    <script src="assets/js/widgets/play.js"></script>
-    <script src="assets/js/pages/landing.js"></script>
+    <script src="assets/js/data/interview.js"></script>
+    <script src="assets/js/widgets/oral.js"></script>
+    <script src="assets/js/pages/interview.js"></script>
   </body>
 </html>
