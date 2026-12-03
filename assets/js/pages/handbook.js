@@ -225,6 +225,7 @@
         })
       );
     });
+    tiles.appendChild(pick({ tile: true, tone: 'tone-coral', no: '말', title: '면접 연습실', meta: (App.interviews || []).length ? App.interviews.length + '문항' : '말로 답하기', tip: '제시문을 읽고 질문에 말로 답하는 연습', href: 'interview.html' }));
     tiles.appendChild(pick({ tile: true, tone: 'tone-mint', no: '지도', title: '교육과정 지도', meta: '성취기준 한눈에', tip: '단원과 성취기준이 어떻게 이어지는지 한눈에 보기', href: '#/map' }));
     rightBody.push(tiles);
     rightBody.push(h('p', { class: 'note-line' }, '고등 공통국어부터 중학교, 초등학교까지 학년을 고르면 학기와 단원이 나와요.'));
@@ -528,6 +529,10 @@
     /* 표지는 단원 파일 없이도 그릴 수 있으니 먼저 보여 주고, 단원 파일을 다 불러온 뒤에 길을 찾는다 */
     if (!location.hash.replace(/^#\/?/, '')) show(spreadCover(), 'cover', 0, true);
     App.loadUnits(function () {
+      if (App.loadInterviews) App.loadInterviews(start);
+      else start();
+    });
+    function start() {
       route();
       window.addEventListener('hashchange', route);
       var wasWide = wide();
@@ -537,6 +542,6 @@
           if (!flipping && !App.scroll.isOpen()) show(build(parse()), curKey, curDepth, true);
         }
       });
-    });
+    }
   });
 })();

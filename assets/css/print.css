@@ -599,3 +599,92 @@ body.print-page {
 .ms-row span:first-child {
   margin-left: 0;
 }
+
+/* ───── 면접 질문 카드 ───── */
+.iv-pcard {
+  break-inside: avoid;
+  margin-bottom: 4mm;
+  padding: 3.2mm 4mm;
+  border: 0.35mm solid #d2c4ad;
+  border-radius: 3mm;
+  font-size: 3.4mm;
+  line-height: 1.6;
+}
+.iv-pcard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+  margin-bottom: 1.5mm;
+}
+.iv-pcard-head b {
+  font-family: var(--font-display);
+  font-size: 4.2mm;
+}
+.iv-pcard-head span {
+  flex: none;
+  font-size: 2.9mm;
+  color: #8b7e72;
+}
+.iv-ppass {
+  margin: 1.5mm 0;
+  padding: 2mm 3mm;
+  background: #f7f2e8;
+  border-radius: 2mm;
+  font-family: var(--font-display);
+  font-size: 3.25mm;
+  line-height: 1.7;
+}
+.iv-ppass b {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 2.9mm;
+  color: #6b5aa8;
+  margin-bottom: 0.8mm;
+}
+.iv-ppass p + p {
+  margin-top: 1mm;
+}
+.iv-pq {
+  font-weight: 500;
+}
+.iv-pq b {
+  color: #6b5aa8;
+  margin-right: 1mm;
+}
+.iv-pmemo {
+  margin-top: 1.5mm;
+}
+.iv-pmemo span {
+  font-size: 2.8mm;
+  color: #8b7e72;
+}
+.iv-pmemo i {
+  display: block;
+  height: 7.5mm;
+  border-bottom: 0.25mm dashed #c9bba3;
+}
+.iv-pkey {
+  margin-top: 1.5mm;
+  display: grid;
+  gap: 0.6mm;
+  font-size: 3.1mm;
+}
+.iv-pkey b {
+  margin-top: 1mm;
+  font-size: 2.9mm;
+  color: #2e7d55;
+}
+.iv-pkey ul {
+  margin: 0;
+  padding-left: 4.5mm;
+}
+.iv-psample {
+  white-space: pre-line;
+}
+.iv-pwhere {
+  margin-top: 1.2mm;
+  font-size: 2.7mm;
+  color: #a09587;
+  text-align: right;
+}

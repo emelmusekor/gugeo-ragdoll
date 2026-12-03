@@ -1,0 +1,315 @@
+/* 말로 답하기(면접 연습) */
+.or {
+  display: grid;
+  gap: 14px;
+}
+.or-passage {
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid var(--line-2);
+  overflow: hidden;
+}
+.or-passage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--paper-2);
+  border-bottom: 1.5px solid var(--line);
+  font-size: 14.5px;
+}
+.or-passage-head b {
+  color: var(--violet);
+}
+.or-passage-head small {
+  color: var(--ink-3);
+}
+.or-passage-head .say-btn,
+.or-passage-head button:last-child {
+  margin-left: auto;
+}
+.or-passage-body {
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 17.5px;
+  line-height: 1.95;
+  max-height: 460px;
+  overflow-y: auto;
+}
+.or-note {
+  padding: 8px 14px 10px;
+  border-top: 1.5px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.or-head {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.or-cat {
+  width: 64px;
+}
+.or-bubble {
+  padding: 12px 16px 14px;
+  border-radius: 4px 18px 18px 18px;
+  background: var(--violet-soft);
+  border: 1.5px solid #d8cdf3;
+}
+.or-bubble > small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #55409a;
+}
+.or-q {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.6;
+}
+.or-q.is-speaking {
+  background: linear-gradient(transparent 60%, #fff3a8 60%);
+}
+.or-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.or-tools {
+  margin-top: 8px;
+}
+.or-stage {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 2px solid var(--line-2);
+}
+.or-timer {
+  display: grid;
+  gap: 6px;
+}
+.or-clock {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.or-clock b {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.or-clock.is-over b,
+.or-clock.is-over .or-clock-label {
+  color: var(--coral-deep);
+}
+.or-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.or-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--violet);
+  transition: width 0.25s linear;
+}
+.or-bar.is-over i {
+  background: var(--coral);
+}
+.or-main {
+  display: grid;
+  gap: 12px;
+}
+.or-hint {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.or-memo,
+.or-answer,
+.or-fa {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-2);
+  background: var(--card);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+  resize: vertical;
+}
+.or-memo:focus,
+.or-answer:focus,
+.or-fa:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 1px;
+}
+.or-memo-view {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  font-size: 14.5px;
+  white-space: pre-wrap;
+}
+.or-mic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.or-mic .btn.is-live {
+  animation: or-pulse 1.4s ease-in-out infinite;
+}
+@keyframes or-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(232, 96, 76, 0.18);
+  }
+}
+.or-mic-state {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.or-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.or-hist {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.or-hist:empty {
+  display: none;
+}
+.or-mine,
+.or-check,
+.or-follow-wrap,
+.or-sample-wrap {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+}
+.or-mine > p {
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.or-empty {
+  color: var(--ink-3);
+}
+.or-mine small,
+.or-check > small,
+.or-follow-wrap > small,
+.or-sample-wrap > small {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.or-audio {
+  width: 100%;
+  max-width: 420px;
+}
+.or-points {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.or-points label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-size: 15.5px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.or-points input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--mint);
+  flex: none;
+}
+.or-points li:has(input:checked) label {
+  background: var(--mint-soft);
+  border-color: #a9dcc0;
+}
+.or-score {
+  font-weight: 700;
+  color: var(--mint-deep);
+}
+.or-look {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--blue-soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.or-follow {
+  display: grid;
+  gap: 6px;
+}
+.or-fq {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.or-fq b {
+  color: #55409a;
+  margin-right: 4px;
+}
+.or-follow-wrap > .btn,
+.or-sample-wrap > .btn {
+  justify-self: start;
+}
+.or-sample {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px dashed var(--line-2);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.or.is-compact .or-q {
+  font-size: 17.5px;
+}
+@media (max-width: 640px) {
+  .or-head {
+    grid-template-columns: 48px 1fr;
+  }
+  .or-cat {
+    width: 48px;
+  }
+  .or-q {
+    font-size: 17px;
+  }
+  .or-passage-body {
+    font-size: 16.5px;
+    padding: 12px 14px;
+  }
+  .or-stage {
+    padding: 12px;
+  }
+}
+.or-sample p {
+  white-space: pre-line;
+}

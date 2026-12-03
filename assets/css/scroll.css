@@ -779,3 +779,24 @@ body.is-scroll-open {
     min-width: 0;
   }
 }
+
+/* 면접으로 말해 보기 */
+.sv-num.is-oral {
+  background: var(--violet);
+  color: #fff;
+  font-size: 15px;
+}
+.sv-oral-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sv-oral-more {
+  margin-top: 10px;
+  text-align: right;
+  font-size: 14px;
+}
+.sv-oral-more a {
+  color: var(--blue-deep);
+}

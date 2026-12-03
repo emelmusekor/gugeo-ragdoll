@@ -1,0 +1,328 @@
+/* 면접 연습실 */
+.iv-main {
+  padding-top: 28px;
+  padding-bottom: 60px;
+  display: grid;
+  gap: 22px;
+  max-width: 980px;
+}
+.iv-empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--ink-3);
+}
+.chip.small {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* 첫머리 */
+.iv-hero {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 24px 26px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--violet-soft), #fff 70%);
+  border: 1.5px solid #d8cdf3;
+}
+.iv-hero-cat {
+  width: 150px;
+}
+.iv-hero .display {
+  font-size: clamp(26px, 3.4vw, 36px);
+  margin: 4px 0 10px;
+}
+.iv-hero .lead {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.iv-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.iv-hero-note {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.iv-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: st;
+}
+.iv-steps li {
+  counter-increment: st;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.iv-steps li::before {
+  content: counter(st);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.iv-steps b {
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+/* 고르기 */
+.iv-filter {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+.iv-tabs,
+.iv-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.iv-print {
+  justify-self: start;
+  font-size: 14px;
+  color: var(--blue-deep);
+}
+.iv-group {
+  display: grid;
+  gap: 12px;
+}
+.iv-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  padding-bottom: 6px;
+  border-bottom: 3px double var(--grid);
+}
+.iv-group-title small {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.iv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.iv-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1.5px solid var(--line-2);
+  box-shadow: 0 3px 0 var(--line-2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.12s, box-shadow 0.12s, border-color 0.15s;
+}
+.iv-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--violet);
+  box-shadow: 0 5px 0 var(--violet);
+}
+.iv-card.is-done {
+  background: #fbfffd;
+}
+.iv-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.iv-tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: #7a5210;
+}
+.iv-tag.is-done {
+  background: var(--mint-soft);
+  color: var(--mint-deep);
+}
+.iv-card-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.iv-card-q {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.iv-card-unit {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.iv-reset {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* 한 문항 · 모의 면접 */
+.iv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.iv-bar-crumb {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.iv-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.35;
+}
+.iv-one {
+  display: grid;
+  gap: 14px;
+}
+.iv-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.iv-mock-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.iv-mock-note {
+  font-size: 15px;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+.iv-dots {
+  display: flex;
+  gap: 8px;
+}
+.iv-dots span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--paper-3);
+  color: var(--ink-3);
+  font-weight: 700;
+}
+.iv-dots span.is-on {
+  background: var(--violet);
+  color: #fff;
+}
+.iv-dots span.is-done {
+  background: var(--mint);
+  color: #fff;
+}
+.iv-step {
+  font-size: 14px;
+  font-weight: 700;
+  color: #55409a;
+}
+.iv-summary {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 26px 20px;
+  border-radius: 22px;
+  background: #fff;
+  border: 2px solid var(--line-2);
+  text-align: center;
+}
+.iv-summary-cat {
+  width: 130px;
+}
+.iv-summary h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+.iv-summary p {
+  max-width: 560px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.iv-summary-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.iv-summary-list li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 15px;
+}
+.iv-summary-list span {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.iv-summary .iv-hero-cta {
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .iv-hero {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    padding: 18px;
+  }
+  .iv-hero-cat {
+    width: 100px;
+  }
+  .iv-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .iv-steps {
+    grid-template-columns: 1fr;
+  }
+}

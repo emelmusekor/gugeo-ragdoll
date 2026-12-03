@@ -297,6 +297,74 @@
     return [{ sub: '한 칸에 한 글자씩 써요. 문단을 시작할 때는 첫 칸을 비우고, 문장 부호도 한 칸에 써요.', body: [ms] }];
   }
 
+
+  /* 면접 질문 카드: 문항마다 제시문 · 질문 · 메모 칸. key=1 이면 선생님용(요소 · 예시 답변 · 꼬리 질문) */
+  function buildInterview(s, key) {
+    var list = (App.interviews || []).filter(function (q) {
+      return App.interviewBand(q) === s.band;
+    });
+    var cards = list.map(function (q, i) {
+      var u = q.unit && App.unitById && App.unitById(q.unit);
+      var where = u ? App.semName(u) + ' ' + u.no + '단원 · ' + u.title : '';
+      var card = h('div', { class: 'iv-pcard' + (key ? ' is-key' : '') });
+      card.appendChild(
+        h('div', { class: 'iv-pcard-head' }, h('b', null, i + 1 + '. ' + q.title), h('span', null, q.type + ' · 준비 ' + Math.round(q.prep / 6) / 10 + '분 · 답변 ' + Math.round(q.time / 6) / 10 + '분'))
+      );
+      if (q.passage) {
+        var ps = h('div', { class: 'iv-ppass' });
+        if (q.passage.title) ps.appendChild(h('b', null, '제시문 ' + q.passage.title + (q.passage.by ? ' — ' + q.passage.by : '')));
+        q.passage.lines.forEach(function (l) {
+          if (l !== '') ps.appendChild(h('p', { html: App.fmt(l) }));
+        });
+        card.appendChild(ps);
+      }
+      card.appendChild(h('p', { class: 'iv-pq', html: '<b>질문</b> ' + App.fmt(q.q) }));
+      if (key) {
+        card.appendChild(
+          h(
+            'div',
+            { class: 'iv-pkey' },
+            h('b', null, '답변에 들어가야 할 요소'),
+            h(
+              'ul',
+              null,
+              q.points.map(function (p) {
+                return h('li', { html: App.fmt(p.text) });
+              })
+            ),
+            h('b', null, '면접관이 보는 것'),
+            h('p', null, q.look),
+            h('b', null, '예시 답변'),
+            h('p', { class: 'iv-psample', html: App.fmt(q.sample) }),
+            h('b', null, '꼬리 질문'),
+            h(
+              'ul',
+              null,
+              q.follow.map(function (f) {
+                return h('li', { html: App.fmt(f) });
+              })
+            )
+          )
+        );
+      } else {
+        var memo = h('div', { class: 'iv-pmemo' }, h('span', null, '답변 메모'));
+        for (var k = 0; k < 4; k++) memo.appendChild(h('i'));
+        card.appendChild(memo);
+      }
+      if (where) card.appendChild(h('p', { class: 'iv-pwhere' }, where));
+      return card;
+    });
+    return [
+      {
+        title: s.title + (key ? ' (선생님용)' : ''),
+        sub: key ? '답변에 들어가야 할 요소, 예시 답변, 꼬리 질문을 함께 실었어요. 예시 답변은 정답이 아니라 하나의 보기예요.' : s.desc,
+        body: cards.length ? cards : [h('p', null, '아직 문항이 없어요.')],
+        flow: true,
+        noName: !!key,
+      },
+    ];
+  }
+
   function build(s) {
     if (showKey && s.kind === 'dictation') return buildDictationKey(s);
     switch (s.kind) {
@@ -322,6 +390,8 @@
         return buildDiary();
       case 'grid':
         return buildGrid();
+      case 'interview':
+        return buildInterview(s, showKey);
       default:
         return [];
     }
@@ -347,8 +417,57 @@
       })
       .join(' ');
 
-    pages.forEach(function (p, i) {
-      root.appendChild(
+    /* flow 쪽은 넘치는 카드를 다음 쪽으로 넘긴다 */
+    var made = [];
+    pages.forEach(function (p) {
+      if (!p.flow) return made.push(p);
+      var rest = p.body.slice();
+      while (rest.length) {
+        made.push({ title: made.length && made[made.length - 1].flowOf === p ? p.title + ' (이어서)' : p.title, sub: p.sub, noName: p.noName, body: rest, flowOf: p });
+        rest = [];
+      }
+    });
+    pages = made;
+    var total = function () {
+      return root.querySelectorAll('.pg').length;
+    };
+    var queue = pages.slice();
+    var i = 0;
+    while (queue.length) {
+      var p = queue.shift();
+      var section = makePage(p, i);
+      root.appendChild(section);
+      if (p.flowOf) {
+        var body = section.querySelector('.pg-body');
+        body.style.overflow = 'hidden';
+        var moved = [];
+        while (body.children.length > 1 && body.scrollHeight > body.clientHeight + 1) moved.unshift(body.lastElementChild), body.removeChild(body.lastElementChild);
+        /* 카드 하나가 한 쪽보다 길면 글자를 조금씩 줄여 맞춘다 */
+        var one = body.firstElementChild;
+        for (var z = 0; one && body.children.length === 1 && body.scrollHeight > body.clientHeight + 1 && z < 8; z++) {
+          one.style.fontSize = (parseFloat(getComputedStyle(one).fontSize) * 0.93).toFixed(2) + 'px';
+          one.querySelectorAll('.iv-ppass, .iv-pkey').forEach(function (x) {
+            x.style.fontSize = (parseFloat(getComputedStyle(x).fontSize) * 0.93).toFixed(2) + 'px';
+          });
+        }
+        if (moved.length) queue.unshift({ title: p.flowOf.title + ' (이어서)', sub: p.sub, noName: true, body: moved, flowOf: p.flowOf });
+      }
+      i++;
+    }
+    var n = total();
+    root.querySelectorAll('.pg-foot .pg-count').forEach(function (el, k) {
+      el.textContent = k + 1 + ' / ' + n;
+    });
+  }
+
+  function makePage(p, i) {
+    var std = (sheet.std || [])
+      .map(function (c) {
+        return '[' + c + ']';
+      })
+      .join(' ');
+    {
+      return (
         h(
           'section',
           { class: 'pg' },
@@ -359,14 +478,19 @@
             p.noName ? null : h('div', { class: 'pg-name' }, '이름 ', h('i'), h('br'), h('i', { class: 'short' }), '월 ', h('i', { class: 'short' }), '일')
           ),
           h('div', { class: 'pg-body' }, p.body),
-          h('footer', { class: 'pg-foot' }, h('span', { class: 'foot-cat', html: App.cat.head({ blink: false }) }), h('span', null, App.config.brand + ' ' + App.config.shelf + (std ? ' · 성취기준 ' + std : '')), h('span', null, i + 1 + ' / ' + pages.length))
+          h('footer', { class: 'pg-foot' }, h('span', { class: 'foot-cat', html: App.cat.head({ blink: false }) }), h('span', null, App.config.brand + ' ' + App.config.shelf + (std ? ' · 성취기준 ' + std : '')), h('span', { class: 'pg-count' }, String(i + 1)))
         )
       );
-    });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    render();
+    /* 면접 질문 카드는 단원과 문항 파일을 불러온 뒤에 그린다 */
+    if (sheet && sheet.kind === 'interview' && App.loadUnits && App.loadInterviews) {
+      App.loadUnits(function () {
+        App.loadInterviews(render);
+      });
+    } else render();
     document.getElementById('print-btn').addEventListener('click', function () {
       window.print();
     });
