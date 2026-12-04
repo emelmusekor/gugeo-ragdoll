@@ -1,7 +1,7 @@
 {
   "name": "국어하니",
   "short_name": "국어하니",
-  "description": "말로 답하는 국어. 질문 하나에 말로 답하는 면접 연습.",
+  "description": "말로 답하는 국어. 면접 연습, 국어 공책, 문학 서고, 방탈출, 수능·LEET, 마루.",
   "lang": "ko",
   "start_url": "./index.html#/",
   "scope": "./",

@@ -4,9 +4,58 @@
   var KEY = (App.config && App.config.storageKey) || 'hani.v1';
   var memory = null;
 
-  /* 저장 이름을 바꾼 것(gugeo-ragdoll.v1* → hani.v1*)을 한 번만 옮긴다.
-     새 이름이 비어 있고 옛 이름에 값이 있을 때만 옮기고 옛 것을 지운다. 값은 읽지 않고 글자 그대로 옮기므로 깨진 JSON 이어도 열린다. */
+  /* 저장 이름을 바꾼 것(gugeo-ragdoll.v1* → hani.v1*)을 옮긴다. 열 때마다 옛 이름이 남아 있는지 본다.
+     - 새 이름이 비어 있으면 값을 글자 그대로 옮긴다(깨진 JSON 이어도 사이트는 열린다).
+     - 새 이름에 이미 값이 있으면 항목별로 새 쪽에 없는 것만 채운다(공책 진도, 수능 오답, 방탈출 기록, 마루 기록, 면접 기록, 내 답, 모의 면접).
+       새 쪽이나 옛 쪽을 읽을 수 없으면 옛 키를 그대로 두고 건드리지 않는다.
+     - 옛 방탈출 소리 설정(gugeo-escape-mute)도 새 이름(hani.v1.escapeMute)으로 옮긴다. */
   (function migrate() {
+    function obj(v) {
+      return v && typeof v === 'object' && !Array.isArray(v);
+    }
+    function fill(to, from) {
+      Object.keys(from).forEach(function (k) {
+        if (to[k] == null) to[k] = from[k];
+        else if (obj(to[k]) && obj(from[k])) fill(to[k], from[k]);
+      });
+    }
+    function merge(suffix, to, from) {
+      if (suffix === '.mocks') {
+        if (!Array.isArray(to) || !Array.isArray(from)) return null;
+        var seen = {};
+        to.forEach(function (m) {
+          seen[m && m.at] = 1;
+        });
+        from.forEach(function (m) {
+          if (!seen[m && m.at]) to.push(m);
+        });
+        to.sort(function (x, y) {
+          return ((y && y.at) || 0) - ((x && x.at) || 0);
+        });
+        return to.slice(0, 30);
+      }
+      if (!obj(to) || !obj(from)) return null;
+      if (suffix === '') {
+        /* 공책 기록: 단원은 새 쪽에 없는 것만, 책갈피는 합치고, maru · kv 는 키별로 채운다 */
+        (['units', 'maru', 'kv']).forEach(function (k) {
+          if (obj(from[k])) {
+            if (!obj(to[k])) to[k] = {};
+            fill(to[k], from[k]);
+          }
+        });
+        if (Array.isArray(from.marks)) {
+          if (!Array.isArray(to.marks)) to.marks = [];
+          from.marks.forEach(function (m) {
+            if (to.marks.indexOf(m) < 0) to.marks.push(m);
+          });
+        }
+        if (!to.name && from.name) to.name = from.name;
+        if (to.last == null && from.last != null) to.last = from.last;
+        return to;
+      }
+      fill(to, from);
+      return to;
+    }
     try {
       var OLD = 'gugeo-ragdoll.v1';
       var keys = [];
@@ -16,19 +65,32 @@
       }
       keys.forEach(function (from) {
         try {
-          var to = 'hani.v1' + from.slice(OLD.length);
+          var suffix = from.slice(OLD.length);
+          var to = 'hani.v1' + suffix;
           var v = localStorage.getItem(from);
-          if (v != null && localStorage.getItem(to) == null) {
+          if (v == null) return;
+          var cur = localStorage.getItem(to);
+          if (cur == null) {
             localStorage.setItem(to, v);
             localStorage.removeItem(from);
+            return;
           }
+          var merged = merge(suffix, JSON.parse(cur), JSON.parse(v));
+          if (merged == null) return;
+          localStorage.setItem(to, JSON.stringify(merged));
+          localStorage.removeItem(from);
         } catch (e) {}
       });
+      var mute = localStorage.getItem('gugeo-escape-mute');
+      if (mute != null) {
+        if (localStorage.getItem('hani.v1.escapeMute') == null) localStorage.setItem('hani.v1.escapeMute', mute);
+        localStorage.removeItem('gugeo-escape-mute');
+      }
     } catch (e) {}
   })();
 
   function blank() {
-    return { name: '', units: {}, last: null, marks: [] };
+    return { name: '', units: {}, last: null, marks: [], maru: {}, kv: {} };
   }
 
   function load() {
@@ -121,6 +183,24 @@
       else s.marks.push(id);
       save();
       return i < 0;
+    },
+
+    /* 쉼터(마루)에서 쓰는 작은 기록 */
+    maru: function (key, value) {
+      var s = load();
+      if (!s.maru) s.maru = {};
+      if (value === undefined) return s.maru[key];
+      s.maru[key] = value;
+      save();
+    },
+
+    /* 문학 서고·방탈출·실전 문제에서 쓰는 기록 (서재, 최고 기록, 오답 노트 등) */
+    kv: function (key, value) {
+      var s = load();
+      if (!s.kv) s.kv = {};
+      if (value === undefined) return s.kv[key];
+      s.kv[key] = value;
+      save();
     },
 
     reset: function () {

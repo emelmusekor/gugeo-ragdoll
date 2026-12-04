@@ -1,15 +1,16 @@
-/* 질문 카드 인쇄: print.html?band=high|7-9 (&key=1 이면 선생님용). A4 쪽마다 카드를 채워 넣는다. */
+/* 질문 카드 인쇄: print.html?band=high|7-9|5-6|3-4|1-2 (&key=1 이면 선생님용). A4 쪽마다 카드를 채워 넣는다. */
 (function () {
   var App = window.App;
   var h = App.h;
 
   var params = new URLSearchParams(location.search);
-  var band = params.get('band') === '7-9' ? '7-9' : 'high';
+  var NAMES = { high: '고등', '7-9': '중등', '5-6': '초등 5~6학년', '3-4': '초등 3~4학년', '1-2': '초등 1~2학년' };
+  var band = NAMES[params.get('band')] ? params.get('band') : 'high';
   var showKey = params.get('key') === '1';
-  var bandName = band === 'high' ? '고등' : '중등';
+  var bandName = NAMES[band];
 
   function mins(sec) {
-    return Math.round(sec / 6) / 10 + '분';
+    return sec < 60 ? sec + '초' : Math.round(sec / 6) / 10 + '분';
   }
 
   function list(items) {
@@ -28,6 +29,8 @@
     var where = u ? App.semName(u) + ' ' + u.no + '단원 · ' + u.title : '';
     var el = h('div', { class: 'iv-pcard' + (showKey ? ' is-key' : '') });
     el.appendChild(h('div', { class: 'iv-pcard-head' }, h('b', null, i + 1 + '. ' + q.title), h('span', null, (q.type === '나' ? '나를 묻는 질문' : q.type) + ' · 답변 ' + mins(q.time))));
+    var scene = q.type === '장면' && q.scene;
+    if (scene) el.appendChild(h('p', { class: 'iv-psetup', html: App.fmt(scene.setup || '') }));
     if (q.passage) {
       var ps = h('div', { class: 'iv-ppass' });
       if (q.passage.title) ps.appendChild(h('b', null, '제시문 ' + q.passage.title + (q.passage.by ? ' — ' + q.passage.by : '')));
@@ -36,11 +39,12 @@
       });
       el.appendChild(ps);
     }
-    el.appendChild(h('p', { class: 'iv-pq', html: '<b>질문</b> ' + App.fmt(q.q) }));
+    el.appendChild(h('p', { class: 'iv-pq', html: '<b>' + (scene ? '하니의 말' : '질문') + '</b> ' + App.fmt(q.q) }));
+    if (scene && !showKey && q.follow.length) el.appendChild(h('div', { class: 'iv-pkey' }, h('b', null, '꼬리 질문'), list(q.follow)));
     if (showKey) {
       var key = h('div', { class: 'iv-pkey' });
       key.appendChild(h('b', null, '면접관이 보는 것'));
-      key.appendChild(h('p', null, q.look));
+      if (q.look) key.appendChild(h('p', null, q.look));
       if (q.follow.length) {
         key.appendChild(h('b', null, '꼬리 질문'));
         key.appendChild(list(q.follow));
@@ -124,7 +128,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    App.loadUnits(function () {
+    var keys = App.semesters
+      .filter(function (s) {
+        return s.band === band;
+      })
+      .map(function (s) {
+        return s.key;
+      });
+    App.loadUnitFiles(keys, function () {
       App.loadInterviews(render);
     });
     document.getElementById('print-btn').addEventListener('click', function () {

@@ -1,4 +1,4 @@
-/* 공통 메뉴: 네 곳 + 휴대폰용 펼침 메뉴(☰).
+/* 공통 메뉴: 앞 네 곳 + 덜 도드라지게 붙는 네 곳(sub) + 휴대폰용 펼침 메뉴(☰).
    메뉴를 바꾸려면 아래 LINKS 만 고치면 됩니다. */
 (function () {
   var App = (window.App = window.App || {});
@@ -9,6 +9,10 @@
     { href: 'index.html#/mock', label: '모의 면접', page: 'index', routes: ['mock'] },
     { href: 'index.html#/notes', label: '내 노트', page: 'index', routes: ['notes'] },
     { href: 'handbook.html', label: '국어 공책', page: 'handbook' },
+    { href: 'archive.html', label: '문학 서고', page: 'archive', sub: true },
+    { href: 'escape.html', label: '방탈출', page: 'escape', sub: true },
+    { href: 'exam.html', label: '수능·LEET', page: 'exam', sub: true },
+    { href: 'maru.html', label: '마루', page: 'maru', sub: true },
   ];
 
   /* GitHub Pages 는 /handbook.html, Cloudflare Pages 는 /handbook 으로 열린다 */
@@ -34,11 +38,12 @@
     var nav = head && head.querySelector('.site-nav');
     if (!head || !nav) return;
     nav.innerHTML = '';
-    LINKS.forEach(function (l) {
+    LINKS.forEach(function (l, i) {
       var a = document.createElement('a');
       a.href = l.href;
       a.setAttribute('data-nav', l.href);
       a.textContent = l.label;
+      if (l.sub) a.className = 'is-sub' + (!LINKS[i - 1].sub ? ' is-first' : '');
       nav.appendChild(a);
     });
 
@@ -59,8 +64,8 @@
     var html = '<div class="nav-drawer-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴">';
     html += '<div class="nav-drawer-top"><a class="logo" href="index.html#/"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
     html += '<button type="button" class="nav-close" aria-label="메뉴 닫기">×</button></div><ul>';
-    LINKS.forEach(function (l) {
-      html += '<li><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
+    LINKS.forEach(function (l, i) {
+      html += '<li' + (l.sub ? ' class="is-sub' + (!LINKS[i - 1].sub ? ' is-first' : '') + '"' : '') + '><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
     });
     html += '</ul></div>';
     drawer.innerHTML = html;

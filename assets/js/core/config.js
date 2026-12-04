@@ -7,6 +7,7 @@
     tagline: '말로 답하는 국어',
     cat: '하니', // 고양이 이름
     book: '국어 공책', // 단원 두루마리 이름
+    shelf: '학습지', // 인쇄 학습지 모음 이름
     curriculum: '2022 개정 교육과정',
     storageKey: 'hani.v1',
   };

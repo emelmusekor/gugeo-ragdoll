@@ -177,6 +177,10 @@ body.print-page {
 .iv-ppass p + p {
   margin-top: 1mm;
 }
+.iv-psetup {
+  margin: 0 0 1mm;
+  color: #5a4e45;
+}
 .iv-pq {
   font-weight: 500;
 }

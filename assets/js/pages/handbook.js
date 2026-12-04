@@ -15,8 +15,11 @@
   var mapBand = 'high';
 
   var TONES = ['', 'tone-coral', 'tone-mint', 'tone-amber', 'tone-violet'];
-  /* 학년군(고등학교는 과목 묶음)마다 보여 줄 말. 중학교와 고등학교 공통국어만 싣는다. */
+  /* 학년군(고등학교는 과목 묶음)마다 보여 줄 말. */
   var BAND_INFO = {
+    '1-2': { no: '1·2', name: '초등 1~2학년', sub: '한글 깨치기부터 문장, 이야기, 그림일기까지' },
+    '3-4': { no: '3·4', name: '초등 3~4학년', sub: '문단과 글의 짜임, 국어사전, 의견과 토의, 매체 예절' },
+    '5-6': { no: '5·6', name: '초등 5~6학년', sub: '토의와 토론, 주장하는 글, 문장 성분, 작품 깊이 읽기' },
     '7-9': {
       no: '중',
       name: '중학교 1~3학년',
@@ -106,7 +109,7 @@
     return n;
   }
 
-  /* 보여 주는 차례는 고등 공통국어 → 중학교 (면접을 앞둔 고등부를 먼저 찾으므로) */
+  /* 보여 주는 차례는 고등 공통국어 → 중학교 → 초등 5~6 → 3~4 → 1~2 */
   function bandKeys() {
     return (ST.bandOrder || Object.keys(ST.bands))
       .filter(function (k) {
@@ -218,6 +221,7 @@
         })
       );
     });
+    tiles.appendChild(pick({ tile: true, tone: 'tone-amber', no: '인쇄', title: '학습지', href: 'shelf.html' }));
     tiles.appendChild(pick({ tile: true, tone: 'tone-mint', no: '지도', title: '교육과정 지도', meta: '성취기준 한눈에', tip: '단원과 성취기준이 어떻게 이어지는지 한눈에 보기', href: '#/map' }));
     rightBody.push(tiles);
 

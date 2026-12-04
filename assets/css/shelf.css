@@ -1,0 +1,125 @@
+/* 학습지 서랍 (shelf.html) */
+.shelf {
+  padding: 36px 0 0;
+}
+.shelf-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.shelf-filter .chip {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.shelf-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+.sheet-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.sheet-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 22px 0 0;
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.sheet-page {
+  position: relative;
+  width: 62%;
+  aspect-ratio: 210 / 250;
+  padding: 12% 10% 0;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 8px 20px rgba(74, 51, 41, 0.14);
+  transition: transform 0.25s ease;
+}
+.sheet-card:hover .sheet-page {
+  transform: translateY(-6px);
+}
+.sheet-page h4 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.sheet-page .mini-grid {
+  margin-top: 10%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1.2px solid var(--grid);
+  border-left: 1.2px solid var(--grid);
+}
+.sheet-page .mini-grid span {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-right: 1.2px solid var(--grid);
+  border-bottom: 1.2px solid var(--grid);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(11px, 1.5vw, 15px);
+  line-height: 1;
+  color: var(--ink);
+}
+.sheet-page .mini-grid span.ghost {
+  color: #cfc5b8;
+}
+.sheet-page .mini-cat {
+  position: absolute;
+  right: -9%;
+  bottom: -4%;
+  width: 46%;
+}
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 20px 20px;
+}
+.sheet-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.sheet-body h3 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.4;
+}
+.sheet-body p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.sheet-std {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-3);
+}

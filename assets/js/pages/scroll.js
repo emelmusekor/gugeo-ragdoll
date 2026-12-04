@@ -349,7 +349,7 @@
         oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'index.html#/q/' + oralList[k].id }, '크게 열기')));
       };
       oralList.forEach(function (q, k) {
-        oralTabs.appendChild(h('button', { type: 'button', class: 'chip', onclick: function () { showOral(k); } }, q.type + ' · ' + q.title));
+        oralTabs.appendChild(h('button', { type: 'button', class: 'chip', onclick: function () { showOral(k); } }, (q.type === '장면' ? '' : q.type + ' · ') + q.title));
       });
       paper.appendChild(
         h(

@@ -478,24 +478,44 @@
     return h(
       'div',
       { class: 'or-more' },
-      h('button', { type: 'button', class: 'btn small ghost', onclick: function () { sample.hidden = !sample.hidden; } }, '예시 답변'),
+      h('button', { type: 'button', class: 'btn small ghost', onclick: function () { sample.hidden = !sample.hidden; } }, item.type === '장면' ? '이렇게 말할 수도 있어요' : '예시 답변'),
       sample
     );
   }
 
+  /* 장면 문항의 돌아보기: 곁에서 듣는 어른이 볼 것은 작게 접어 둔다 */
+  function adultBlock(item) {
+    var look = lookBlock(item);
+    if (!look.childNodes.length) return null;
+    return h('details', { class: 'sc-adult' }, h('summary', null, '어른이 볼 것'), look);
+  }
+
+  var SPEAKER =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.6 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
   /* ───────── 문항 하나: 시작 → 답하기 → 꼬리 질문 → 돌아보기 ───────── */
   function mount(el, item, opts) {
     opts = opts || {};
+    var isScene = item.type === '장면' && item.scene;
+    var followTime = Math.min(FOLLOW_TIME, item.time || FOLLOW_TIME);
     var asks = [{ q: item.q, time: item.time }].concat(
       (item.follow || []).map(function (f) {
-        return { q: f, time: FOLLOW_TIME };
+        return { q: f, time: followTime };
       })
     );
+    var gone = false;
+    var hearId = 0;
     var turns = [];
     var sess = session(false);
     var cap = null;
 
-    var root = h('div', { class: 'or' + (opts.compact ? ' is-compact' : '') + (item.passage && opts.passage !== false ? ' has-passage' : '') });
+    var root = h('div', { class: 'or' + (opts.compact ? ' is-compact' : '') + (item.passage && opts.passage !== false ? ' has-passage' : '') + (isScene ? ' is-scene' + (item.grade && item.grade <= 2 ? ' is-small-kid' : '') : '') });
+    var setupEl = null;
+    if (isScene && App.scenes) {
+      root.appendChild(App.scenes.view(item));
+      setupEl = h('p', { class: 'sc-setup', html: App.fmt(item.scene.setup || '') });
+      root.appendChild(setupEl);
+    }
     if (opts.passage !== false && item.passage) root.appendChild(passageBox(item.passage));
     var qEl = h('p', { class: 'or-q', html: App.fmt(item.q) });
     root.appendChild(qEl);
@@ -503,8 +523,42 @@
     root.appendChild(stage);
     el.appendChild(root);
 
+    /* ── 장면: 상황과 질문을 소리로 읽어 준다 ── */
+    function listen(done) {
+      var id = ++hearId;
+      function next() {
+        if (id !== hearId || gone) return;
+        if (done) done();
+      }
+      if (!App.tts || !App.tts.supported) return next();
+      App.tts.speak(App.plain(item.scene.setup || ''), {
+        el: setupEl,
+        onend: function () {
+          if (id !== hearId || gone) return;
+          App.tts.speak(App.plain(item.q), { el: qEl, onend: next });
+        },
+      });
+    }
+    function pin(on) {
+      root.classList.toggle('is-pinned', !!(isScene && on));
+    }
+    function hear() {
+      pin(true);
+      stage.innerHTML = '';
+      var go = h('button', { type: 'button', class: 'sc-go', 'aria-label': '이야기 듣기', html: SPEAKER });
+      go.addEventListener('click', function () {
+        go.classList.add('is-on');
+        go.disabled = true;
+        listen(function () {
+          ready(0);
+        });
+      });
+      stage.appendChild(h('div', { class: 'or-start' }, go));
+    }
+
     /* ── 질문을 받고 답하기 전 ── */
     function ready(step) {
+      pin(true);
       stage.innerHTML = '';
       if (step === 0) {
         turns = [];
@@ -524,6 +578,13 @@
         step > 0 ? h('button', { type: 'button', class: 'or-text-link', onclick: review }, '여기까지') : null
       );
       stage.appendChild(start);
+      if (step === 0 && isScene) {
+        var again = h('button', { type: 'button', class: 'sc-again', 'aria-label': '다시 듣기', html: SPEAKER });
+        again.addEventListener('click', function () {
+          listen(null);
+        });
+        start.appendChild(again);
+      }
       if (step === 0) {
         var mp = modePicker();
         if (mp) start.appendChild(mp);
@@ -535,6 +596,8 @@
 
     /* ── 답하는 중 ── */
     function answer(step) {
+      hearId++;
+      pin(true);
       var ask = asks[step];
       if (step === 0) sess.wantVideo = wantsVideo();
       var old = stage.querySelector('.or-start');
@@ -556,6 +619,8 @@
 
     /* ── 돌아보기 ── */
     function review() {
+      hearId++;
+      pin(false);
       sess.close();
       if (App.tts) App.tts.stop();
       stage.innerHTML = '';
@@ -580,7 +645,8 @@
       if (before && first.text && before.text !== first.text) {
         stage.appendChild(h('details', { class: 'or-old' }, h('summary', null, '지난번 답과 견주기 · ' + dayText(before.at)), h('p', { class: 'or-mine' }, before.text)));
       }
-      stage.appendChild(lookBlock(item));
+      var adult = isScene ? adultBlock(item) : null;
+      stage.appendChild(isScene ? adult || h('span') : lookBlock(item));
       var sample = sampleBlock(item);
       if (sample) stage.appendChild(sample);
 
@@ -589,9 +655,11 @@
       stage.appendChild(acts);
     }
 
-    ready(0);
+    if (isScene) hear();
+    else ready(0);
     return {
       destroy: function () {
+        gone = true;
         if (cap) cap.destroy();
         cap = null;
         sess.destroy();
@@ -607,6 +675,7 @@
     turnBlock: turnBlock,
     lookBlock: lookBlock,
     sampleBlock: sampleBlock,
+    adultBlock: adultBlock,
     passageBox: passageBox,
     modePicker: modePicker,
     wantsVideo: wantsVideo,
