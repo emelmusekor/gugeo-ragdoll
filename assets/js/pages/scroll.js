@@ -347,7 +347,7 @@
           c.classList.toggle('is-on', j === k);
         });
         oralCtl = App.oral.mount(oralBox, oralList[k], { compact: true });
-        oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'interview.html#/q/' + oralList[k].id }, '면접 연습실에서 크게 열기 →')));
+        oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'index.html#/q/' + oralList[k].id }, '크게 열기 →')));
       };
       oralList.forEach(function (q, k) {
         oralTabs.appendChild(h('button', { type: 'button', class: 'chip', onclick: function () { showOral(k); } }, q.type + ' · ' + q.title));
