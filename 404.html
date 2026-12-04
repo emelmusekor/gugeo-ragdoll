@@ -28,12 +28,12 @@
       <p>주소가 바뀌었거나 잘못 들어온 것 같아요.</p>
       <div class="lost-links">
         <a class="main" data-to="">처음으로</a>
-        <a data-to="interview.html">면접 연습</a>
+        <a data-to="index.html#/list">질문</a>
         <a data-to="handbook.html">국어 공책</a>
       </div>
     </main>
     <script>
-      /* github.io 에서는 /gugeo-ragdoll/ 아래, pages.dev 에서는 맨 위가 사이트의 처음이다 */
+      /* github.io 에서는 저장소 이름 아래, pages.dev 에서는 맨 위가 사이트의 처음이다 */
       var root = /github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
       document.querySelectorAll('[data-to]').forEach(function (a) { a.href = root + a.getAttribute('data-to'); });
     </script>

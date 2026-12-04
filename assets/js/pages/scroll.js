@@ -94,10 +94,9 @@
     return h('div', { class: 'blk blk-box blk-table' }, head, h('div', { class: 'table-wrap' }, table), b.note ? h('p', { class: 'table-note', html: App.fmt(b.note) }) : null);
   }
 
-  /* 도움말: 초등은 함께하는 어른께, 중·고는 공부하는 학생에게 */
-  function blockTip(b, unit) {
-    var sem = unit && App.semester(unit.semKey);
-    return h('aside', { class: 'blk blk-tip' }, h('strong', null, sem && sem.teen ? '공부 도움말' : '함께하는 어른께'), h('p', { html: App.fmt(b.text) }));
+  /* 도움말: 공부하는 학생에게 */
+  function blockTip(b) {
+    return h('aside', { class: 'blk blk-tip' }, h('strong', null, '공부 도움말'), h('p', { html: App.fmt(b.text) }));
   }
 
   function quizHead(b, sayText) {
@@ -347,7 +346,7 @@
           c.classList.toggle('is-on', j === k);
         });
         oralCtl = App.oral.mount(oralBox, oralList[k], { compact: true });
-        oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'interview.html#/q/' + oralList[k].id }, '면접 연습실에서 크게 열기 →')));
+        oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'index.html#/q/' + oralList[k].id }, '크게 열기')));
       };
       oralList.forEach(function (q, k) {
         oralTabs.appendChild(h('button', { type: 'button', class: 'chip', onclick: function () { showOral(k); } }, q.type + ' · ' + q.title));

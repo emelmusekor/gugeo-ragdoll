@@ -359,41 +359,6 @@ button.pick:active {
 .hello-bubble b {
   color: var(--blue-deep);
 }
-.steps {
-  margin: 1.3em 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.6em;
-  counter-reset: step;
-}
-.steps li {
-  position: relative;
-  padding: 0.55em 0.8em 0.55em 3em;
-  border-radius: 0.9em;
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  counter-increment: step;
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0.7em;
-  top: 50%;
-  width: 1.7em;
-  height: 1.7em;
-  margin-top: -0.85em;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--coral);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.9em;
-}
-.steps b {
-  color: var(--ink);
-}
 .note-line {
   margin-top: 1.1em;
   font-size: 0.82em;
@@ -438,18 +403,6 @@ button.pick:active {
 .dom-row .dom-chip {
   min-height: 2em;
   font-size: 0.8em;
-}
-.soon-stamp {
-  display: inline-block;
-  margin-top: 1.2em;
-  padding: 0.3em 1em;
-  border: 3px solid var(--coral);
-  border-radius: 0.6em;
-  color: var(--coral-deep);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.2em;
-  transform: rotate(-5deg);
 }
 
 /* 교육과정 지도 · 준비 중 학년의 성취기준 목록 */

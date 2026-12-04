@@ -1,36 +1,44 @@
-/* 모든 페이지 공통 메뉴: 같은 차례의 메뉴 + 휴대폰·태블릿용 펼침 메뉴(☰).
+/* 공통 메뉴: 네 곳 + 휴대폰용 펼침 메뉴(☰).
    메뉴를 바꾸려면 아래 LINKS 만 고치면 됩니다. */
 (function () {
   var App = (window.App = window.App || {});
 
+  /* 지금 보는 쪽과 해시 앞부분(routes)이 맞으면 그 메뉴가 켜진다 */
   var LINKS = [
-    { href: 'interview.html', label: '면접', ico: '🎤', desc: '말로 답하고 꼬리 질문까지 · 모의 면접 · 둘이서 하기' },
-    { href: 'handbook.html', label: '국어 공책', ico: '📒', desc: '초등부터 고등 공통국어까지 단원 두루마리' },
-    { href: 'archive.html', label: '문학 서고', ico: '📚', desc: '작품 카드 · 개념어 사전 · 한 줄 퀴즈' },
-    { href: 'escape.html', label: '문학 방탈출', ico: '🗝️', desc: '3D 방을 걸으며 작품 속 인물과 수수께끼' },
-    { href: 'exam.html', label: '수능·LEET', ico: '📝', desc: '새로 쓴 지문 · 시간 재기 · 오답 노트' },
-    { href: 'index.html#shelf', label: '학습지', ico: '🖨️', desc: '인쇄해서 쓰는 학습지 서랍' },
-    { href: 'maru.html', label: '마루', ico: '🐾', desc: '하니와 끝말잇기 · 초성 퀴즈 · 삼행시' },
-    { href: 'my.html', label: '내 공부방', ico: '🏠', desc: '진도 · 기록 · 오답 모아 보기, 기록 옮기기' },
+    { href: 'index.html#/', label: '질문', page: 'index', routes: ['', 'q', 'list', 'pair'] },
+    { href: 'index.html#/mock', label: '모의 면접', page: 'index', routes: ['mock'] },
+    { href: 'index.html#/notes', label: '내 노트', page: 'index', routes: ['notes'] },
+    { href: 'handbook.html', label: '국어 공책', page: 'handbook' },
   ];
 
-  function page() {
-    /* GitHub Pages 는 /escape.html, Cloudflare Pages 는 /escape 로 열린다 */
+  /* GitHub Pages 는 /handbook.html, Cloudflare Pages 는 /handbook 으로 열린다 */
+  function isOn(l) {
     var p = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
-    return p + '.html';
+    if (p !== l.page) return false;
+    if (!l.routes) return true;
+    var r = location.hash.replace(/^#\/?/, '').split('/')[0];
+    return l.routes.indexOf(r) >= 0;
+  }
+  function mark() {
+    document.querySelectorAll('.site-nav a, .nav-drawer li a').forEach(function (a) {
+      var l = LINKS.filter(function (x) {
+        return x.href === a.getAttribute('data-nav');
+      })[0];
+      if (l && isOn(l)) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
   }
 
   function build() {
     var head = document.querySelector('.site-head .wrap');
     var nav = head && head.querySelector('.site-nav');
     if (!head || !nav) return;
-    var cur = page();
     nav.innerHTML = '';
     LINKS.forEach(function (l) {
       var a = document.createElement('a');
       a.href = l.href;
+      a.setAttribute('data-nav', l.href);
       a.textContent = l.label;
-      if (l.href.split('#')[0] === cur && l.href.indexOf('#') < 0) a.setAttribute('aria-current', 'page');
       nav.appendChild(a);
     });
 
@@ -49,15 +57,16 @@
     drawer.id = 'nav-drawer';
     drawer.hidden = true;
     var html = '<div class="nav-drawer-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴">';
-    html += '<div class="nav-drawer-top"><a class="logo" href="index.html"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
+    html += '<div class="nav-drawer-top"><a class="logo" href="index.html#/"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
     html += '<button type="button" class="nav-close" aria-label="메뉴 닫기">×</button></div><ul>';
     LINKS.forEach(function (l) {
-      var on = l.href.split('#')[0] === cur && l.href.indexOf('#') < 0;
-      html += '<li><a href="' + l.href + '"' + (on ? ' aria-current="page"' : '') + '><span class="nav-ico" aria-hidden="true">' + l.ico + '</span><span><b>' + App.esc(l.label) + '</b><small>' + App.esc(l.desc) + '</small></span></a></li>';
+      html += '<li><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
     });
-    html += '</ul><p class="nav-note">가입 없이 무료 · 기록은 이 기기에만 저장돼요</p></div>';
+    html += '</ul></div>';
     drawer.innerHTML = html;
     document.body.appendChild(drawer);
+    mark();
+    window.addEventListener('hashchange', mark);
     var cat = drawer.querySelector('.nav-cat');
     if (cat && App.cat) cat.innerHTML = App.cat.head({ mood: 'happy' });
 

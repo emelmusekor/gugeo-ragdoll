@@ -1,17 +1,17 @@
 /* 말로 답하기 */
 .or {
   display: grid;
-  gap: 18px;
+  gap: var(--gap-l);
 }
 .or-passage {
   padding: 18px 20px;
-  border-radius: 16px;
+  border-radius: var(--radius-s);
   background: #fff;
   border: 1.5px solid var(--line);
   font-family: var(--font-display);
   font-size: 17.5px;
   line-height: 1.95;
-  max-height: 52vh;
+  max-height: 46vh;
   overflow-y: auto;
 }
 .or-passage p + p {
@@ -37,33 +37,44 @@
 .or-q {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 21px;
-  line-height: 1.6;
+  font-size: var(--q-size);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+.or-q.is-asked {
+  color: var(--ink-3);
+  font-size: 18px;
+}
+.or-q.is-speaking,
+.or-fq.is-speaking,
+.or-fq-q.is-speaking {
+  color: var(--violet);
 }
 .or-stage {
   display: grid;
-  gap: 14px;
+  gap: var(--gap);
 }
 .or-start {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: 6px 0;
+  gap: 12px;
+  padding: 4px 0;
 }
+
+/* ───── 답하기 버튼 · 시계 ───── */
 .or-mic {
-  width: 112px;
-  height: 112px;
+  width: 124px;
+  height: 124px;
   border-radius: 50%;
-  border: 0;
   background: var(--coral);
   color: #fff;
   display: grid;
   place-items: center;
   align-content: center;
   gap: 6px;
-  cursor: pointer;
   box-shadow: 0 6px 0 var(--coral-deep);
   transition: transform 0.1s, box-shadow 0.1s;
+  -webkit-tap-highlight-color: transparent;
 }
 .or-mic:active {
   transform: translateY(4px);
@@ -71,18 +82,18 @@
 }
 .or-mic b {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
 }
 .or-mic-dot {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #fff;
 }
 .or-mic-stop {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 4px;
   background: #fff;
 }
@@ -94,20 +105,68 @@
 .or-mic.is-over {
   background: var(--coral-deep);
 }
+.or-mic.is-small {
+  width: 92px;
+  height: 92px;
+  box-shadow: 0 4px 0 #000;
+}
+.or-mic.is-small b {
+  font-size: 16px;
+}
+.or-mic:disabled {
+  opacity: 0.6;
+  animation: none;
+}
 @keyframes or-pulse {
   50% {
     outline: 8px solid rgba(232, 96, 76, 0.18);
   }
 }
 .or-text-link {
-  border: 0;
-  background: none;
-  font: inherit;
   font-size: 14px;
   color: var(--ink-3);
   text-decoration: underline;
-  cursor: pointer;
+  text-underline-offset: 3px;
 }
+
+/* ───── 소리만 / 영상으로 · 내 얼굴 ───── */
+.or-mode {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-3);
+}
+.or-mode button {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.or-mode button.is-on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.or-self {
+  width: 112px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+  transform: scaleX(-1);
+}
+.or-video {
+  width: 100%;
+  max-height: 58vh;
+  border-radius: var(--radius-s);
+  background: #000;
+}
+.or-audio {
+  width: 100%;
+}
+
+/* ───── 글 칸(마이크를 못 쓸 때) ───── */
 .or-answer {
   width: 100%;
   padding: 12px 14px;
@@ -122,14 +181,32 @@
 .or-answer:focus {
   outline: 2px solid var(--ink);
 }
-.or-used {
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 18px;
-  color: var(--ink-2);
+
+/* ───── 돌아보기 ───── */
+.or-turns {
+  display: grid;
+  gap: var(--gap);
 }
-.or-used.is-over {
-  color: var(--coral-deep);
+.or-turn {
+  display: grid;
+  gap: 8px;
+}
+.or-turn + .or-turn {
+  padding-top: var(--gap);
+  border-top: 1px solid var(--line);
+}
+.or-turn-q,
+.or-fq-q {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.or-used {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
 }
 .or-mine {
   white-space: pre-wrap;
@@ -137,47 +214,32 @@
   line-height: 1.75;
   color: var(--ink-2);
 }
-.or-audio {
-  width: 100%;
+.or-mine.is-empty {
+  color: var(--ink-3);
+  font-size: 14.5px;
 }
-.or-check {
+.or-save {
+  justify-self: start;
+}
+.or-look {
   display: grid;
   gap: 8px;
-}
-.or-points {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-.or-points label {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1.5px solid var(--line);
-  font-size: 15.5px;
-  line-height: 1.55;
-  cursor: pointer;
-}
-.or-points input {
-  margin-top: 3px;
-  width: 18px;
-  height: 18px;
-  accent-color: var(--mint);
-  flex: none;
-}
-.or-points li:has(input:checked) label {
-  background: var(--mint-soft);
-  border-color: #a9dcc0;
-}
-.or-score {
-  justify-self: end;
+  padding: 12px 14px;
+  border-left: 3px solid var(--violet);
+  background: var(--violet-soft);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
   font-size: 15px;
-  color: var(--mint-deep);
+  line-height: 1.7;
+}
+.or-look ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+.or-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-3);
 }
 .or-more {
   display: flex;
@@ -185,18 +247,14 @@
   gap: 8px;
   align-items: flex-start;
 }
-.or-fq,
 .or-sample {
   flex-basis: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  font-size: 16px;
-  line-height: 1.75;
-}
-
-.or-sample {
   background: #fff;
   border: 1.5px dashed var(--line-2);
+  font-size: 16px;
+  line-height: 1.75;
   white-space: pre-line;
 }
 .or-acts {
@@ -205,156 +263,6 @@
   gap: 8px;
   padding-top: 4px;
 }
-.or.is-compact .or-q {
-  font-size: 18px;
-}
-@media (max-width: 640px) {
-  .or-q {
-    font-size: 18.5px;
-  }
-  .or-passage {
-    font-size: 16.5px;
-    padding: 14px 16px;
-  }
-}
-
-/* ───── 시작 · 답하는 중 ───── */
-.or-links {
-  display: flex;
-  gap: 16px;
-}
-.or-hint {
-  font-size: 13.5px;
-  color: var(--ink-3);
-}
-.or-mic.is-small {
-  width: 84px;
-  height: 84px;
-  box-shadow: 0 4px 0 #000;
-}
-.or-mic.is-small b {
-  font-size: 16px;
-}
-.or-mic:disabled {
-  opacity: 0.6;
-  animation: none;
-}
-.or-q.is-dim {
-  color: var(--ink-3);
-}
-.or-q.is-speaking,
-.or-fq-q.is-speaking {
-  color: var(--violet);
-}
-
-/* ───── 내 말 돌아보기 ───── */
-.or-mirror {
-  margin: 0;
-  display: grid;
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-.or-mirror > div {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 12px;
-  padding: 10px 2px;
-  border-bottom: 1px solid var(--line);
-}
-.or-mirror dt {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink-3);
-  padding-top: 2px;
-}
-.or-mirror dd {
-  margin: 0;
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-.or-mirror dd b {
-  font-family: var(--font-display);
-  font-size: 17px;
-}
-.or-mirror dd b.is-warn {
-  color: var(--coral-deep);
-}
-.or-mirror dd q {
-  font-family: var(--font-display);
-  quotes: '“' '”';
-}
-.or-mirror dd small {
-  display: block;
-  margin-top: 2px;
-  font-size: 13.5px;
-  color: var(--ink-3);
-}
-.or-habit {
-  display: inline-block;
-  margin: 0 6px 4px 0;
-  padding: 1px 10px;
-  border-radius: 999px;
-  background: var(--amber-soft);
-  font-size: 14px;
-}
-.or-look {
-  padding: 12px 14px;
-  border-left: 3px solid var(--violet);
-  background: var(--violet-soft);
-  border-radius: 0 12px 12px 0;
-  font-size: 15px;
-  line-height: 1.7;
-}
-.or-look b {
-  display: block;
-  font-size: 13px;
-  color: var(--violet);
-}
-.or-label {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink-3);
-}
-.or-mine.is-empty {
-  color: var(--ink-3);
-  font-size: 14.5px;
-}
-
-/* ───── 꼬리 질문 ───── */
-.or-tail {
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-}
-.or-fq {
-  width: 100%;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-  background: #fff;
-  border: 1.5px solid #cfc2ee;
-}
-.or-fq-q {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 1.6;
-}
-.or-fq-stage {
-  width: 100%;
-  display: grid;
-  gap: 10px;
-  justify-items: start;
-}
-.or-fq-stage .or-start {
-  justify-self: center;
-}
-.or-fq-used {
-  font-size: 13.5px;
-  color: var(--ink-3);
-}
-
-/* ───── 지난번 내 답 ───── */
 .or-old {
   width: 100%;
   padding: 10px 14px;
@@ -370,4 +278,49 @@
 }
 .or-old .or-mine {
   margin-top: 8px;
+}
+
+/* ───── 꼬리 질문 ───── */
+.or-fq {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.6;
+}
+.or-fq-stage {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.or-fq-stage .or-start {
+  justify-self: center;
+}
+div.or-fq {
+  padding: 14px 16px;
+  border-radius: var(--radius-s);
+  background: #fff;
+  border: 1.5px solid #cfc2ee;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  /* 제시문이 있어도 질문과 답하기 버튼이 한 화면에 보이도록 제시문 칸은 낮게 두고 안에서 넘긴다 */
+  .or-passage {
+    font-size: 15.5px;
+    line-height: 1.85;
+    padding: 12px 14px;
+    max-height: 26vh;
+  }
+  .or.has-passage .or-q {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .or-fq {
+    font-size: 20px;
+  }
 }

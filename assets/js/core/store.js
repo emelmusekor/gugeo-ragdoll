@@ -1,11 +1,34 @@
 /* 학습 기록: 가입 없이 이 기기(브라우저)에만 저장합니다. */
 (function () {
   var App = (window.App = window.App || {});
-  var KEY = (App.config && App.config.storageKey) || 'gugeo-ragdoll.v1';
+  var KEY = (App.config && App.config.storageKey) || 'hani.v1';
   var memory = null;
 
+  /* 저장 이름을 바꾼 것(gugeo-ragdoll.v1* → hani.v1*)을 한 번만 옮긴다.
+     새 이름이 비어 있고 옛 이름에 값이 있을 때만 옮기고 옛 것을 지운다. 값은 읽지 않고 글자 그대로 옮기므로 깨진 JSON 이어도 열린다. */
+  (function migrate() {
+    try {
+      var OLD = 'gugeo-ragdoll.v1';
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(OLD) === 0) keys.push(k);
+      }
+      keys.forEach(function (from) {
+        try {
+          var to = 'hani.v1' + from.slice(OLD.length);
+          var v = localStorage.getItem(from);
+          if (v != null && localStorage.getItem(to) == null) {
+            localStorage.setItem(to, v);
+            localStorage.removeItem(from);
+          }
+        } catch (e) {}
+      });
+    } catch (e) {}
+  })();
+
   function blank() {
-    return { name: '', units: {}, last: null, marks: [], maru: {}, kv: {} };
+    return { name: '', units: {}, last: null, marks: [] };
   }
 
   function load() {
@@ -98,23 +121,6 @@
       else s.marks.push(id);
       save();
       return i < 0;
-    },
-
-    /* 쉼터(마루)에서 쓰는 작은 기록 */
-    maru: function (key, value) {
-      var s = load();
-      if (value === undefined) return s.maru[key];
-      s.maru[key] = value;
-      save();
-    },
-
-    /* 문학 서고·방탈출·실전 문제에서 쓰는 기록 (서재, 최고 기록, 오답 노트 등) */
-    kv: function (key, value) {
-      var s = load();
-      if (!s.kv) s.kv = {};
-      if (value === undefined) return s.kv[key];
-      s.kv[key] = value;
-      save();
     },
 
     reset: function () {

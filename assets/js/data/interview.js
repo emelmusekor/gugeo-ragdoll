@@ -1,36 +1,34 @@
 /* 면접 문항 등록부. interview-*.js 파일들이 App.interview({...})로 문항을 등록합니다.
-   맞고 틀리고를 고르는 확인 문제와 달리, 말로(또는 글로) 답하고 스스로 돌아보는 연습입니다.
+   맞고 틀리고를 가리지 않습니다. 말로 답하고, 꼬리 질문에 이어 답하고, 내 답을 다시 듣습니다.
 
    문항 하나의 모양
    App.interview({
      id: '10-1-04-a',              // 단원 id + 문항 기호(a, b, c …)
-     unit: '10-1-04',              // 이어진 단원 (단원이 없는 공통 문항은 band 만)
-     type: '제시문',               // 제시문 | 개념 설명 | 적용 | 견해 | 비교 | 경험
+     unit: '10-1-04',              // 이어진 단원. 사람을 묻는 문항(type '나')은 unit 없이 band: 'high' | '7-9' | 'all'
+     type: '제시문',               // 제시문 | 개념 설명 | 적용 | 견해 | 비교 | 경험 | 나
      title: '숨은 전제 찾기',      // 목록에 보이는 짧은 이름
      passage: { title, by, lines:[…], note },   // 제시문 (없으면 생략). 빈 줄은 ''
      q: '제시문의 주장을 한 문장으로 요약하고, 근거가 타당한지 평가해 보세요.',
-     prep: 90,                     // 준비 시간(초)
+     prep: 90,                     // 준비 시간(초). 인쇄 카드에만 쓰던 값이라 지금은 화면에 나오지 않는다
      time: 120,                    // 답변 시간(초)
      points: [ { text: '주장을 한 문장으로 요약', keys: ['주장', '요약'] }, … ],  // 답에 들어가야 할 요소 3~5개
      look: '면접관이 보는 것 한 줄',
-     sample: '예시 답변. 말하듯이, 답변 시간 안에 말할 수 있는 길이',
-     follow: ['꼬리 질문 1', '꼬리 질문 2'],
+     sample: '예시 답변. 말하듯이, 답변 시간 안에 말할 수 있는 길이',   // type '나' 는 자기 이야기여야 하므로 두지 않는다
+     follow: ['꼬리 질문 1', '꼬리 질문 2'],   // 답을 끝내면 차례로 이어서 묻는다
    });
-   keys 는 받아 적은 답변에 그 낱말이 있으면 요소를 ‘들어간 것 같아요’로 미리 표시하는 데만 씁니다.
-
-   나를 묻는 질문은 unit 없이 kind:'self', band:'all', semKey:'self' 로 등록합니다(interview-self.js).
-   정해진 답이 없으므로 points 에 keys 를 두지 않고, 스스로 돌아볼 것만 적습니다. */
+   keys 는 예전에 자동 표시에 쓰던 값으로, 지금은 쓰지 않습니다(새 문항에는 적지 않아도 됩니다). */
 (function () {
   var App = (window.App = window.App || {});
 
   App.interviews = [];
 
   /* 사이트에 실린 면접 문항 파일. 새 파일 interview-<key>.js 를 다 쓰면 여기에 더한다. */
-  App.interviewFiles = ['self', '10-1', '10-2', '7', '8', '9'];
+  App.interviewFiles = ['me', '10-1', '10-2', '7', '8', '9'];
 
-  App.INTERVIEW_TYPES = ['제시문', '개념 설명', '적용', '견해', '비교', '경험'];
-  /* 나를 묻는 질문(interview-self.js)의 갈래. kind:'self', band:'all' 로 등록되어 중 · 고 어디서나 나온다. */
-  App.SELF_TYPES = ['동기', '읽기', '관심', '기여', '동료', '경험', 'AI', '스피치'];
+  /* 합치기 전의 문항 id → 지금 id. 기록과 내 답을 읽을 때 이어 준다(interview-me.js 에서 채운다) */
+  App.interviewAlias = {};
+
+  App.INTERVIEW_TYPES = ['제시문', '개념 설명', '적용', '견해', '비교', '경험', '나'];
 
   App.interview = function (def) {
     if (!def || !def.id) return;
@@ -55,11 +53,10 @@
     });
   };
 
-  /* 학년군: high(공통국어) · 7-9(중학교) · all(나를 묻는 질문) */
+  /* 학년군: high(공통국어) · 7-9(중학교) · all(고등 · 중등 모두) */
   App.interviewBand = function (q) {
-    if (q.band) return q.band;
     var s = App.semester && App.semester(q.semKey);
-    return s ? s.band : q.grade >= 10 ? 'high' : '7-9';
+    return q.band || (s ? s.band : q.grade >= 10 ? 'high' : '7-9');
   };
 
   var loadState = 0;

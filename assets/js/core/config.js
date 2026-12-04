@@ -4,14 +4,11 @@
 
   App.config = {
     brand: '국어하니',
-    tagline: '읽고, 말로 답하는 국어 · 고등 공통국어부터 초등까지',
-    cat: '하니', // 주인공 랙돌 이름
-    book: '국어 공책', // 핸드북 이름
-    rest: '하니네 마루', // 쉼터 이름
-    shelf: '학습지 서랍', // 인쇄 학습지 모음 이름
+    tagline: '말로 답하는 국어',
+    cat: '하니', // 고양이 이름
+    book: '국어 공책', // 단원 두루마리 이름
     curriculum: '2022 개정 교육과정',
-    curriculumNote: '교육부 고시 제2022-33호 [별책 5] 국어과 교육과정',
-    storageKey: 'gugeo-ragdoll.v1',
+    storageKey: 'hani.v1',
   };
 
   /* data-brand 속성이 붙은 곳에 이름을 채워 넣습니다. */

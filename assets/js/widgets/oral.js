@@ -1,86 +1,137 @@
-/* 말로 답하기
+/* 말로 답하기 (면접)
    App.oral.mount(el, item, { passage:true, onNext:fn, compact:false })
-   누르면 바로 답변 시간이 흐르고, 말한 것은 받아 적고 녹음한다.
-   끝내면 내 말 돌아보기(빠르기 · 첫마디 · 입버릇) · 요소 점검 · 꼬리 질문(이어서 말로 답한다) · 예시 답변.
-   답변과 녹음은 이 기기에만 둔다(받아쓰기는 브라우저의 음성 인식을 쓴다).
+   버튼을 누르면 답변 시간이 흐르고 녹음(또는 영상)한다. 답을 끝내면 꼬리 질문이 차례로 이어지고,
+   다 끝나면 내 답을 다시 보고 듣는다. 점수는 매기지 않는다.
+   녹음과 영상은 이 기기 밖으로 나가지 않고 저장하지도 않는다(받아쓰기는 브라우저의 음성 인식을 쓴다).
 
-   모의 면접처럼 화면을 직접 짜는 쪽은 아래 조각을 따로 쓴다.
-   App.oral.capture(el, { time, voice, compact, onDone(result) })  → 답하는 화면만
-   App.oral.mirror(result)                                         → 내 말 돌아보기
-   App.oral.checklist(item, result)                                → 요소 점검(기록 저장)
-   App.oral.passageBox(passage)                                    → 제시문 */
+   모의 면접처럼 화면을 직접 짜는 쪽은 아래 조각을 쓴다.
+   App.oral.session(wantVideo)      → 마이크(와 카메라)를 한 번 받아 여러 차례에 걸쳐 쓰고 마지막에 놓는다
+   App.oral.capture(el, sess, o)    → 답하는 화면만. o = { time, compact, onDone(turn) }
+   App.oral.turnBlock(turn, label)  → 돌아보기에서 한 차례의 시간 · 녹음/영상 · 받아 적은 글 */
 (function () {
   var App = (window.App = window.App || {});
   var h = App.h;
 
-  var KEY = ((App.config && App.config.storageKey) || 'gugeo-ragdoll.v1') + '.interview';
+  var KEY = ((App.config && App.config.storageKey) || 'hani.v1') + '.interview';
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* 휴대 기기는 녹음과 받아쓰기를 같이 켜면 서로 마이크를 빼앗는 일이 있어 녹음만 한다 */
+  var MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  var CAN_RECORD = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  var FOLLOW_TIME = 60;
 
-  function readAll() {
+  function readJSON(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(KEY)) || {};
+      var v = JSON.parse(localStorage.getItem(key));
+      return v == null ? fallback : v;
     } catch (e) {
-      return {};
+      return fallback;
     }
+  }
+  function writeJSON(key, v) {
+    try {
+      localStorage.setItem(key, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function plainObject(v) {
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  }
+  function aliases() {
+    return App.interviewAlias || {};
+  }
+
+  /* ───────── 기록: { 문항 id: { count, last, sec } } ───────── */
+  function readAll() {
+    var raw = plainObject(readJSON(KEY, {}));
+    var d = {};
+    Object.keys(raw).forEach(function (id) {
+      var r = plainObject(raw[id]);
+      d[id] = { count: Number(r.count) || 0, last: Number(r.last) || 0, sec: Number(r.sec) || 0 };
+    });
+    /* 합치기 전의 id 로 남은 기록은 지금 id 에 더해서 읽는다 */
+    var al = aliases();
+    Object.keys(al).forEach(function (old) {
+      if (!d[old]) return;
+      var to = al[old];
+      var t = d[to] || { count: 0, last: 0, sec: 0 };
+      var o = d[old];
+      d[to] = { count: t.count + o.count, last: Math.max(t.last, o.last), sec: o.last > t.last ? o.sec : t.sec };
+      delete d[old];
+    });
+    return d;
   }
   var log = {
     all: readAll,
     get: function (id) {
       return readAll()[id] || null;
     },
-    /* again 이 참이면 같은 연습을 고쳐 적는 것이라 횟수를 늘리지 않는다 */
-    save: function (id, r, again) {
-      var d = readAll();
-      var old = d[id] || { count: 0 };
-      d[id] = { count: old.count + (again ? 0 : 1), last: Date.now(), got: r.got, total: r.total, sec: r.sec };
-      try {
-        localStorage.setItem(KEY, JSON.stringify(d));
-      } catch (e) {}
+    save: function (id, sec) {
+      var raw = plainObject(readJSON(KEY, {}));
+      var old = plainObject(raw[id]);
+      raw[id] = { count: (Number(old.count) || 0) + 1, last: Date.now(), sec: sec };
+      writeJSON(KEY, raw);
     },
   };
 
-  /* 내 답: 문항마다 마지막으로 한 답을 남겨 둔다. 다음에 같은 질문을 만나면 견주어 볼 수 있고, ‘내 답변 노트’에서 고쳐 쓴다.
-     <storageKey>.interview.answers = { 문항 id: { text, at } } */
+  /* ───────── 내 답: { 문항 id: { text, at } } ───────── */
   var NOTE_KEY = KEY + '.answers';
-  function readNotes() {
-    try {
-      return JSON.parse(localStorage.getItem(NOTE_KEY)) || {};
-    } catch (e) {
-      return {};
-    }
-  }
   var notes = {
-    all: readNotes,
+    all: function () {
+      var raw = plainObject(readJSON(NOTE_KEY, {}));
+      var d = {};
+      Object.keys(raw).forEach(function (id) {
+        var n = plainObject(raw[id]);
+        if (typeof n.text === 'string' && n.text) d[id] = { text: n.text, at: Number(n.at) || 0 };
+      });
+      var al = aliases();
+      Object.keys(al).forEach(function (old) {
+        if (!d[old]) return;
+        var to = al[old];
+        if (!d[to] || d[to].at < d[old].at) d[to] = d[old];
+        delete d[old];
+      });
+      return d;
+    },
     get: function (id) {
-      return readNotes()[id] || null;
+      return notes.all()[id] || null;
     },
     set: function (id, text) {
-      var d = readNotes();
+      var raw = plainObject(readJSON(NOTE_KEY, {}));
       text = String(text || '').trim().slice(0, 3000);
-      if (text) d[id] = { text: text, at: Date.now() };
-      else delete d[id];
-      try {
-        localStorage.setItem(NOTE_KEY, JSON.stringify(d));
-      } catch (e) {}
+      if (text) raw[id] = { text: text, at: Date.now() };
+      else delete raw[id];
+      /* 이 문항으로 합쳐진 옛 id 의 답도 함께 비운다 */
+      var al = aliases();
+      Object.keys(al).forEach(function (old) {
+        if (al[old] === id) delete raw[old];
+      });
+      writeJSON(NOTE_KEY, raw);
     },
   };
 
-  /* 모의 면접 기록: <storageKey>.interview.mocks = [{ at, ids, sec }] (최근 30번) */
+  /* ───────── 모의 면접 기록: [{ at, ids, sec }] (최근 30번) ───────── */
   var MOCK_KEY = KEY + '.mocks';
   var mocks = {
     all: function () {
-      try {
-        return JSON.parse(localStorage.getItem(MOCK_KEY)) || [];
-      } catch (e) {
-        return [];
-      }
+      var l = readJSON(MOCK_KEY, []);
+      return Array.isArray(l) ? l : [];
     },
     add: function (rec) {
       var l = mocks.all();
       l.unshift({ at: Date.now(), ids: rec.ids, sec: rec.sec });
-      try {
-        localStorage.setItem(MOCK_KEY, JSON.stringify(l.slice(0, 30)));
-      } catch (e) {}
+      writeJSON(MOCK_KEY, l.slice(0, 30));
+    },
+  };
+
+  /* ───────── 고른 값: { mode: 'audio' | 'video', band } ───────── */
+  var PREF_KEY = ((App.config && App.config.storageKey) || 'hani.v1') + '.pref';
+  var pref = {
+    get: function (k) {
+      return plainObject(readJSON(PREF_KEY, {}))[k];
+    },
+    set: function (k, v) {
+      var d = plainObject(readJSON(PREF_KEY, {}));
+      d[k] = v;
+      writeJSON(PREF_KEY, d);
     },
   };
 
@@ -94,17 +145,6 @@
     s = Math.abs(Math.round(s));
     return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   }
-  function norm(t) {
-    return String(t || '').replace(/\s+/g, '');
-  }
-  function guessHit(p, text) {
-    var keys = p.keys || [];
-    var t = norm(text);
-    var hit = keys.filter(function (k) {
-      return t.indexOf(norm(k)) >= 0;
-    }).length;
-    return keys.length ? hit >= Math.min(2, keys.length) || (keys.length <= 2 && hit >= 1) : false;
-  }
 
   function passageBox(p) {
     var body = h('div', { class: 'or-passage' });
@@ -116,83 +156,127 @@
     return body;
   }
 
-  /* ───────── 마이크: 받아쓰기 + 녹음 ─────────
-     listen(box) → { stop(done) }  done(audioUrl) 은 녹음 파일이 마무리된 뒤에 불린다. */
-  function listen(box) {
-    var live = true;
-    var rec = null;
-    var media = null;
-    var stream = null;
-    var chunks = [];
-    var after = null;
-    var closed = false;
-
-    function close(url) {
-      if (closed) return;
-      closed = true;
-      if (stream)
-        stream.getTracks().forEach(function (t) {
-          t.stop();
-        });
-      stream = null;
-      if (after) after(url || null);
+  /* 기기가 다룰 수 있는 녹화 형식(iOS Safari 는 mp4, 나머지는 webm) */
+  function pickMime(video) {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    var list = video
+      ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
+      : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < list.length; i++) {
+      try {
+        if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+      } catch (e) {}
     }
+    return '';
+  }
 
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
-      navigator.mediaDevices
-        .getUserMedia({ audio: true })
-        .then(function (s) {
-          if (!live)
-            return s.getTracks().forEach(function (t) {
+  /* ───────── 마이크(와 카메라)를 받아 두는 곳 ─────────
+     첫 답에서 한 번 받아 꼬리 질문까지 쓰고, 돌아보기에서 놓는다. 영상을 골라도 카메라를 못 쓰면 소리만으로 내려간다. */
+  function session(wantVideo) {
+    var s = {
+      stream: null,
+      video: false,
+      wantVideo: !!wantVideo,
+      urls: [],
+      dead: false,
+      open: function (cb) {
+        if (s.stream) return cb(true);
+        if (!CAN_RECORD) return cb(false);
+        function ok(st) {
+          /* 허락을 기다리는 사이 화면을 떠났으면 받은 마이크를 바로 놓는다 */
+          if (s.dead) {
+            st.getTracks().forEach(function (t) {
               t.stop();
             });
-          stream = s;
-          media = new MediaRecorder(s);
-          media.ondataavailable = function (e) {
-            if (e.data && e.data.size) chunks.push(e.data);
-          };
-          media.onstop = function () {
-            close(chunks.length ? URL.createObjectURL(new Blob(chunks, { type: media.mimeType || 'audio/webm' })) : null);
-          };
-          media.start();
-        })
-        .catch(function () {
-          if (!live) return;
-          box.placeholder = '마이크를 쓸 수 없어요. 글로 답하세요.';
-          box.focus();
+            return;
+          }
+          s.stream = st;
+          s.video = st.getVideoTracks().length > 0;
+          cb(true);
+        }
+        function audioOnly() {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(ok, function () {
+            cb(false);
+          });
+        }
+        if (s.wantVideo) navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: 'user' } }).then(ok, audioOnly);
+        else audioOnly();
+      },
+      close: function () {
+        if (s.stream)
+          s.stream.getTracks().forEach(function (t) {
+            t.stop();
+          });
+        s.stream = null;
+        s.video = false;
+      },
+      dropUrls: function () {
+        s.urls.splice(0).forEach(function (u) {
+          URL.revokeObjectURL(u);
         });
-    }
+      },
+      destroy: function () {
+        s.dead = true;
+        s.close();
+        s.dropUrls();
+      },
+    };
+    return s;
+  }
 
-    if (!Rec) {
-      box.placeholder = '녹음 중이에요. 받아쓰기가 안 되는 브라우저라 글은 직접 써야 해요.';
-    } else {
-      var base = '';
-      var finalText = '';
+  /* ───────── 답하는 화면 ─────────
+     시계와 멈춤 버튼만 보인다(영상이면 내 얼굴이 작게 보인다). 받아 적은 글은 끝난 뒤에만 보여 준다.
+     글 칸은 마이크를 못 쓸 때만 나온다.
+     capture(el, sess, { time, compact, onDone }) → { destroy() }
+     onDone({ text, sec, time, url, video, mime }) */
+  function capture(el, sess, o) {
+    var live = true;
+    var gone = false;
+    var timer = null;
+    var t0 = 0;
+    var rec = null;
+    var media = null;
+    var chunks = [];
+    var said = { base: '', fin: '', interim: '' };
+    var box = null;
+    var preview = null;
+    var mime = '';
+
+    if (App.tts) App.tts.stop();
+    var clock = h('b', { class: 'or-clock' }, mmss(o.time));
+    var stop = h('button', { type: 'button', class: 'or-mic is-live' + (o.compact ? ' is-small' : ''), onclick: finish, 'aria-label': '답변 끝내기' }, h('span', { class: 'or-mic-stop' }), clock);
+    var holder = h('div', { class: 'or-start' }, stop);
+    el.appendChild(holder);
+
+    function tick() {
+      t0 = Date.now();
+      timer = setInterval(function () {
+        var left = o.time - (Date.now() - t0) / 1000;
+        clock.textContent = mmss(left);
+        stop.classList.toggle('is-over', left < 0);
+      }, 250);
+    }
+    function listen() {
+      if (!Rec || MOBILE) return;
       try {
         rec = new Rec();
         rec.lang = 'ko-KR';
         rec.continuous = true;
         rec.interimResults = true;
         rec.onresult = function (e) {
-          var interim = '';
+          said.interim = '';
           for (var i = e.resultIndex; i < e.results.length; i++) {
-            if (e.results[i].isFinal) finalText += e.results[i][0].transcript.trim() + ' ';
-            else interim += e.results[i][0].transcript;
+            if (e.results[i].isFinal) said.fin += e.results[i][0].transcript.trim() + ' ';
+            else said.interim += e.results[i][0].transcript;
           }
-          box.value = base + finalText + interim;
-          box.scrollTop = box.scrollHeight;
         };
         rec.onerror = function (e) {
-          if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
-            box.placeholder = '받아쓰기를 쓸 수 없어요. 글로 답하세요.';
-            rec = null;
-          }
+          if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'network' || e.error === 'audio-capture')) rec = null;
         };
-        /* 말이 잠깐 끊기면 인식이 저절로 끝난다. 답하는 동안에는 다시 켠다. */
         rec.onend = function () {
           if (!live || !rec) return;
-          base = box.value.replace(/\s*$/, ' ');
-          finalText = '';
+          said.base += said.fin + said.interim + ' ';
+          said.fin = said.interim = '';
           try {
             rec.start();
           } catch (e) {}
@@ -202,193 +286,216 @@
         rec = null;
       }
     }
-
-    return {
-      stop: function (done) {
-        after = done || null;
-        live = false;
-        if (rec) {
-          try {
-            rec.onend = null;
-            rec.stop();
-          } catch (e) {}
-          rec = null;
+    function write() {
+      box = h('textarea', { class: 'or-answer', rows: o.compact ? 5 : 7, placeholder: '마이크를 쓸 수 없어요. 글로 답하세요.', 'aria-label': '내 답변' });
+      el.appendChild(box);
+      box.focus();
+      tick();
+    }
+    function begin() {
+      if (sess.video) {
+        preview = h('video', { class: 'or-self', playsinline: true, autoplay: true, 'aria-hidden': 'true' });
+        preview.muted = true;
+        preview.srcObject = sess.stream;
+        holder.appendChild(preview);
+        try {
+          var pr = preview.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        } catch (e) {}
+      }
+      mime = pickMime(sess.video);
+      try {
+        try {
+          media = mime ? new MediaRecorder(sess.stream, { mimeType: mime }) : new MediaRecorder(sess.stream);
+        } catch (e) {
+          media = new MediaRecorder(sess.stream);
         }
-        if (media && media.state !== 'inactive') {
-          try {
-            media.stop();
-          } catch (e) {
-            close(null);
-          }
-          /* onstop 이 오지 않는 기기에서도 멈추지 않게 */
-          setTimeout(function () {
-            close(null);
-          }, 1200);
-        } else {
-          close(null);
+        media.ondataavailable = function (e) {
+          if (e.data && e.data.size) chunks.push(e.data);
+        };
+        media.start();
+      } catch (e) {
+        media = null;
+      }
+      /* 녹음기를 못 만들고 받아쓰기도 없으면 글 칸으로 내려간다 */
+      if (!media && (!Rec || MOBILE)) {
+        if (preview) {
+          preview.srcObject = null;
+          preview.remove();
+          preview = null;
         }
-      },
-    };
-  }
+        return write();
+      }
+      listen();
+      tick();
+    }
 
-  /* ───────── 답하는 화면 ─────────
-     capture(stage, { time, voice, compact, onDone }) → { finish(), destroy() }
-     onDone({ text, sec, time, audioUrl, voice }) */
-  function capture(stage, o) {
-    stage.innerHTML = '';
-    var clock = h('b', { class: 'or-clock' }, mmss(o.time));
-    var box = h('textarea', { class: 'or-answer', rows: o.compact ? 4 : 7, placeholder: o.voice ? '말하면 여기에 받아 적혀요' : '답을 쓰세요', 'aria-label': '내 답변' });
-    var stopBtn = h('button', { type: 'button', class: 'or-mic is-live' + (o.compact ? ' is-small' : ''), onclick: finish, 'aria-label': '답변 끝내기' }, h('span', { class: 'or-mic-stop' }), clock);
-    stage.appendChild(h('div', { class: 'or-start' }, stopBtn, h('span', { class: 'or-hint' }, '다 말했으면 눌러요')));
-    stage.appendChild(box);
+    sess.open(function (ok) {
+      if (!live) return;
+      if (ok) begin();
+      else write();
+    });
 
-    var t0 = Date.now();
-    var ended = false;
-    var timer = setInterval(function () {
-      var left = o.time - (Date.now() - t0) / 1000;
-      clock.textContent = mmss(left);
-      stopBtn.classList.toggle('is-over', left < 0);
-    }, 250);
-    if (App.tts) App.tts.stop();
-    var mic = o.voice ? listen(box) : null;
-    if (!o.voice) box.focus();
+    function stopListen() {
+      if (rec) {
+        try {
+          rec.onend = null;
+          rec.stop();
+        } catch (e) {}
+      }
+    }
+    function cleanup() {
+      if (preview) {
+        preview.srcObject = null;
+        preview.remove();
+      }
+      holder.remove();
+      if (box) box.remove();
+    }
 
     function finish() {
-      if (ended) return;
-      ended = true;
-      clearInterval(timer);
-      var sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
-      stopBtn.disabled = true;
-      function done(url) {
-        if (o.onDone) o.onDone({ text: box.value.trim(), sec: sec, time: o.time, audioUrl: url || null, voice: !!o.voice });
+      if (!live) return;
+      live = false;
+      if (timer) clearInterval(timer);
+      var sec = t0 ? Math.max(1, Math.round((Date.now() - t0) / 1000)) : 0;
+      stop.disabled = true;
+      stopListen();
+      var settled = false;
+      function done(url, type) {
+        if (settled) return;
+        settled = true;
+        /* 마지막 말이 받아 적힐 틈을 조금 둔다 */
+        setTimeout(function () {
+          if (gone) {
+            if (url) URL.revokeObjectURL(url);
+            return;
+          }
+          var text = box ? box.value.trim() : (said.base + said.fin + said.interim).replace(/\s+/g, ' ').trim();
+          cleanup();
+          if (url) sess.urls.push(url);
+          if (o.onDone) o.onDone({ text: text, sec: sec, time: o.time, url: url || null, video: !!url && /^video\//.test(type || ''), mime: type || '' });
+        }, 200);
       }
-      /* 마지막 말이 받아 적힐 틈을 조금 둔다 */
-      if (mic)
-        mic.stop(function (url) {
-          setTimeout(function () {
-            done(url);
-          }, 150);
-        });
-      else done(null);
+      if (media && media.state !== 'inactive') {
+        media.onstop = function () {
+          var type = media.mimeType || mime || (sess.video ? 'video/webm' : 'audio/webm');
+          done(chunks.length ? URL.createObjectURL(new Blob(chunks, { type: type })) : null, type);
+        };
+        try {
+          media.stop();
+        } catch (e) {
+          done(null);
+        }
+        setTimeout(function () {
+          done(null);
+        }, 2500);
+      } else done(null);
     }
 
     return {
-      finish: finish,
       destroy: function () {
-        if (ended) return;
-        ended = true;
-        clearInterval(timer);
-        if (mic)
-          mic.stop(function (url) {
-            if (url) URL.revokeObjectURL(url);
-          });
+        gone = true;
+        if (!live) return;
+        live = false;
+        if (timer) clearInterval(timer);
+        stopListen();
+        if (media && media.state !== 'inactive') {
+          try {
+            media.onstop = null;
+            media.stop();
+          } catch (e) {}
+        }
+        cleanup();
       },
     };
   }
 
-  /* ───────── 내 말 돌아보기 ─────────
-     점수가 아니라 거울이다. 받아 적힌 글에서 셀 수 있는 것만 보여 준다. */
-  var HABITS = ['약간', '뭔가', '이제', '그냥', '좀', '막', '진짜', '사실', '솔직히', '일단', '되게', '뭐랄까', '그러니까', '어쨌든', '아무튼', '근데'];
-
-  function speechStats(text, sec) {
-    var syl = (String(text).match(/[가-힣]/g) || []).length;
-    var words = String(text)
-      .split(/\s+/)
-      .map(function (w) {
-        return w.replace(/[^가-힣]/g, '');
-      })
-      .filter(Boolean);
-    var count = {};
-    words.forEach(function (w) {
-      if (HABITS.indexOf(w) >= 0) count[w] = (count[w] || 0) + 1;
-    });
-    var hedge = (String(text).match(/것\s*같/g) || []).length;
-    if (hedge) count['~것 같다'] = hedge;
-    var habits = Object.keys(count)
-      .filter(function (k) {
-        return count[k] >= 2;
-      })
-      .sort(function (a, b) {
-        return count[b] - count[a];
-      })
-      .slice(0, 4)
-      .map(function (k) {
-        return { word: k, n: count[k] };
+  /* 영상(또는 소리)을 고르는 두 칸 */
+  function modePicker() {
+    if (!CAN_RECORD) return null;
+    var wrap = h('div', { class: 'or-mode', role: 'group', 'aria-label': '녹음 방식' });
+    var opts = [
+      { key: 'audio', label: '소리만' },
+      { key: 'video', label: '영상으로' },
+    ];
+    function mark() {
+      var cur = pref.get('mode') === 'video' ? 'video' : 'audio';
+      wrap.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('is-on', b.dataset.key === cur);
+        b.setAttribute('aria-pressed', b.dataset.key === cur ? 'true' : 'false');
       });
-    /* 받아쓰기에는 문장 부호가 없을 때가 많다. 있으면 첫 문장, 없으면 첫 열두 어절쯤 */
-    var flat = String(text).replace(/\s+/g, ' ').trim();
-    var m = /^(.{8,90}?[.?!])(\s|$)/.exec(flat);
-    var first = m ? m[1] : flat.split(' ').slice(0, 12).join(' ') + (flat.split(' ').length > 12 ? ' …' : '');
-    return { syl: syl, rate: sec > 0 ? Math.round(syl / (sec / 60)) : 0, habits: habits, first: first };
+    }
+    opts.forEach(function (o) {
+      wrap.appendChild(
+        h('button', { type: 'button', dataset: { key: o.key }, onclick: function () { pref.set('mode', o.key); mark(); } }, o.label)
+      );
+    });
+    mark();
+    return wrap;
+  }
+  function wantsVideo() {
+    return CAN_RECORD && pref.get('mode') === 'video';
   }
 
-  function mirror(r) {
-    var box = h('dl', { class: 'or-mirror' });
-    function row(k, v, note) {
-      box.appendChild(h('div', null, h('dt', null, k), h('dd', null, v, note ? h('small', null, note) : null)));
+  function fileExt(mime) {
+    return /mp4/.test(mime) ? 'mp4' : /ogg/.test(mime) ? 'ogg' : 'webm';
+  }
+
+  /* 돌아보기에서 한 차례: 쓴 시간 · 녹음 또는 영상 · 내려받기 · 받아 적은 글 */
+  function turnBlock(t, label) {
+    var box = h('div', { class: 'or-turn' });
+    if (label) box.appendChild(h('p', { class: 'or-turn-q', html: App.fmt(label) }));
+    box.appendChild(h('p', { class: 'or-used' }, mmss(t.sec)));
+    if (t.url) {
+      box.appendChild(t.video ? h('video', { controls: true, playsinline: true, src: t.url, class: 'or-video' }) : h('audio', { controls: true, src: t.url, class: 'or-audio' }));
+      box.appendChild(h('a', { class: 'or-text-link or-save', href: t.url, download: '국어하니-' + (t.video ? '영상' : '녹음') + '-' + new Date().toISOString().slice(0, 10) + '.' + fileExt(t.mime) }, '내려받기'));
     }
-    var over = r.sec > r.time;
-    var used = r.sec / r.time;
-    row('시간', h('b', { class: over ? 'is-warn' : '' }, mmss(r.sec) + ' / ' + mmss(r.time)), over ? '시간을 넘겼어요. 무엇을 뺄지 골라 보세요.' : used < 0.4 ? '시간이 많이 남았어요. 까닭이나 사례를 하나 더 댈 수 있어요.' : null);
-    if (!r.text) return box;
-    var s = speechStats(r.text, r.sec);
-    if (r.voice && s.syl >= 40) {
-      row('빠르기', h('b', null, '1분에 ' + s.rate + '자쯤'), s.rate > 370 ? '빠른 편이에요. 중요한 말 앞에서 한 박자 쉬어 보세요.' : s.rate < 200 ? '느린 편이거나, 멈춘 시간이 길었어요.' : '듣기 편한 빠르기예요.');
-    }
-    if (s.first) row('첫마디', h('q', null, s.first), '여기까지만 들어도 답이 무엇인지 알 수 있나요?');
-    if (s.habits.length) {
-      row(
-        '입버릇',
-        s.habits.map(function (x) {
-          return h('span', { class: 'or-habit' }, x.word + ' ' + x.n + '번');
-        }),
-        '뜻 없이 되풀이한 말이면 그 자리에서 잠깐 쉬는 편이 낫습니다.'
-      );
-    }
+    if (t.text) box.appendChild(h('p', { class: 'or-mine' }, t.text));
+    else if (!t.url) box.appendChild(h('p', { class: 'or-mine is-empty' }, '남은 답이 없어요.'));
     return box;
   }
 
-  /* ───────── 요소 점검 ─────────
-     교과 질문은 답에 들어가야 할 내용, 나를 묻는 질문은 스스로 돌아볼 것. 받아 적은 글로 미리 짐작해 두되 고치는 것은 사람이다. */
-  function checklist(item, r, opts) {
-    opts = opts || {};
-    var boxes = [];
-    var score = h('b', { class: 'or-score' });
-    var list = h(
-      'ul',
-      { class: 'or-points' },
-      item.points.map(function (p) {
-        var cb = h('input', { type: 'checkbox' });
-        cb.checked = guessHit(p, r.text);
-        cb.addEventListener('change', update);
-        boxes.push(cb);
-        return h('li', null, h('label', null, cb, h('span', { html: App.fmt(p.text) })));
-      })
-    );
-    function got() {
-      return boxes.filter(function (b) {
-        return b.checked;
-      }).length;
-    }
-    var saved = !!opts.saved;
-    function update() {
-      score.textContent = got() + ' / ' + boxes.length;
-      log.save(item.id, { got: got(), total: boxes.length, sec: r.sec }, saved);
-      saved = true;
-    }
-    var wrap = h('div', { class: 'or-check' }, h('p', { class: 'or-label' }, item.kind === 'self' ? '스스로 돌아보기' : '답에 들어갔나요'), list, score);
-    update();
-    return wrap;
+  /* 면접관이 보는 것 · 답에 있으면 좋은 것(체크 없음) */
+  function lookBlock(item) {
+    var box = h('div', { class: 'or-look' });
+    if (item.look) box.appendChild(h('p', { html: App.fmt(item.look) }));
+    if (item.points && item.points.length)
+      box.appendChild(
+        h(
+          'ul',
+          null,
+          item.points.map(function (p) {
+            return h('li', { html: App.fmt(p.text) });
+          })
+        )
+      );
+    return box;
   }
 
-  /* ───────── 문항 하나: 시작 → 답하기 → 돌아보기 ───────── */
+  function sampleBlock(item) {
+    if (!item.sample) return null;
+    var sample = h('div', { class: 'or-sample', hidden: true, html: App.fmt(item.sample) });
+    return h(
+      'div',
+      { class: 'or-more' },
+      h('button', { type: 'button', class: 'btn small ghost', onclick: function () { sample.hidden = !sample.hidden; } }, '예시 답변'),
+      sample
+    );
+  }
+
+  /* ───────── 문항 하나: 시작 → 답하기 → 꼬리 질문 → 돌아보기 ───────── */
   function mount(el, item, opts) {
     opts = opts || {};
+    var asks = [{ q: item.q, time: item.time }].concat(
+      (item.follow || []).map(function (f) {
+        return { q: f, time: FOLLOW_TIME };
+      })
+    );
+    var turns = [];
+    var sess = session(false);
     var cap = null;
-    var urls = [];
-    var subs = [];
 
-    var root = h('div', { class: 'or' + (opts.compact ? ' is-compact' : '') });
+    var root = h('div', { class: 'or' + (opts.compact ? ' is-compact' : '') + (item.passage && opts.passage !== false ? ' has-passage' : '') });
     if (opts.passage !== false && item.passage) root.appendChild(passageBox(item.passage));
     var qEl = h('p', { class: 'or-q', html: App.fmt(item.q) });
     root.appendChild(qEl);
@@ -396,123 +503,119 @@
     root.appendChild(stage);
     el.appendChild(root);
 
-    function stopSubs() {
-      subs.splice(0).forEach(function (c) {
-        c.destroy();
-      });
-    }
-
-    /* ── 시작 전: 버튼 하나 ── */
-    function ready() {
-      stopSubs();
+    /* ── 질문을 받고 답하기 전 ── */
+    function ready(step) {
       stage.innerHTML = '';
-      var old = notes.get(item.id);
-      stage.appendChild(
-        h(
-          'div',
-          { class: 'or-start' },
-          h('button', { type: 'button', class: 'or-mic', onclick: function () { answer(true); }, 'aria-label': '말로 답하기 시작' }, h('span', { class: 'or-mic-dot' }), h('b', null, mmss(item.time))),
-          h(
-            'span',
-            { class: 'or-links' },
-            App.tts && App.tts.supported ? h('button', { type: 'button', class: 'or-text-link', onclick: function () { App.tts.speak(item.q, { el: qEl, rate: 0.95 }); } }, '질문 듣기') : null,
-            h('button', { type: 'button', class: 'or-text-link', onclick: function () { answer(false); } }, '글로 쓰기')
-          )
-        )
+      if (step === 0) {
+        turns = [];
+        sess.dropUrls();
+      }
+      qEl.classList.toggle('is-asked', step > 0);
+      var ask = asks[step];
+      if (step > 0) {
+        var fq = h('p', { class: 'or-fq', html: App.fmt(ask.q) });
+        stage.appendChild(fq);
+        if (App.tts) App.tts.speak(App.plain ? App.plain(ask.q) : ask.q, { el: fq });
+      }
+      var start = h(
+        'div',
+        { class: 'or-start' },
+        h('button', { type: 'button', class: 'or-mic', onclick: function () { answer(step); }, 'aria-label': '답변 시작' }, h('span', { class: 'or-mic-dot' }), h('b', null, mmss(ask.time))),
+        step > 0 ? h('button', { type: 'button', class: 'or-text-link', onclick: review }, '여기까지') : null
       );
-      /* 답하기 전에는 접어 둔다. 먼저 말해 보고, 그다음에 견준다. */
-      if (old) stage.appendChild(h('details', { class: 'or-old' }, h('summary', null, '지난번 내 답 · ' + dayText(old.at)), h('p', { class: 'or-mine' }, old.text)));
+      stage.appendChild(start);
+      if (step === 0) {
+        var mp = modePicker();
+        if (mp) start.appendChild(mp);
+        var old = notes.get(item.id);
+        /* 답하기 전에는 접어 둔다. 먼저 말해 보고, 그다음에 견준다. */
+        if (old) stage.appendChild(h('details', { class: 'or-old' }, h('summary', null, '지난번 내 답 · ' + dayText(old.at)), h('p', { class: 'or-mine' }, old.text)));
+      }
     }
 
-    function answer(voice) {
-      cap = capture(stage, {
-        time: item.time,
-        voice: voice,
+    /* ── 답하는 중 ── */
+    function answer(step) {
+      var ask = asks[step];
+      if (step === 0) sess.wantVideo = wantsVideo();
+      var old = stage.querySelector('.or-start');
+      if (old) old.remove();
+      var oldNote = stage.querySelector('.or-old');
+      if (oldNote) oldNote.remove();
+      cap = capture(stage, sess, {
+        time: ask.time,
         compact: opts.compact,
         onDone: function (r) {
           cap = null;
-          if (r.audioUrl) urls.push(r.audioUrl);
-          review(r);
+          r.q = ask.q;
+          turns.push(r);
+          if (step + 1 < asks.length) ready(step + 1);
+          else review();
         },
       });
     }
 
     /* ── 돌아보기 ── */
-    function review(r) {
+    function review() {
+      sess.close();
+      if (App.tts) App.tts.stop();
       stage.innerHTML = '';
-      var old = notes.get(item.id);
-      if (r.text) notes.set(item.id, r.text);
-      if (r.text) stage.appendChild(h('p', { class: 'or-mine' }, r.text));
-      if (r.audioUrl) stage.appendChild(h('audio', { controls: true, src: r.audioUrl, class: 'or-audio' }));
-      stage.appendChild(mirror(r));
-      if (old && r.text && old.text !== r.text) stage.appendChild(h('details', { class: 'or-old' }, h('summary', null, '지난번 답과 견주기 · ' + dayText(old.at)), h('p', { class: 'or-mine' }, old.text)));
-      if (item.look) stage.appendChild(h('p', { class: 'or-look' }, h('b', null, '면접관이 보는 것 '), item.look));
-      if (item.points.length) stage.appendChild(checklist(item, r));
-      else log.save(item.id, { got: 0, total: 0, sec: r.sec });
+      qEl.classList.remove('is-asked');
+      if (!turns.length) return ready(0);
+      log.save(
+        item.id,
+        turns.reduce(function (a, t) {
+          return a + t.sec;
+        }, 0)
+      );
 
-      /* 꼬리 질문: 읽어 주고, 이어서 짧게 말로 답한다 */
-      var fi = 0;
-      var tail = h('div', { class: 'or-tail' });
-      var fBtn = h('button', { type: 'button', class: 'btn small ghost', onclick: askFollow }, '꼬리 질문 받기');
-      function askFollow() {
-        stopSubs();
-        var fq = item.follow[fi++];
-        var qp = h('p', { class: 'or-fq-q', html: App.fmt(fq) });
-        var sub = h('div', { class: 'or-fq-stage' });
-        var card = h('div', { class: 'or-fq' }, qp, sub);
-        tail.insertBefore(card, fBtn);
-        fBtn.textContent = '꼬리 질문 하나 더';
-        if (fi >= item.follow.length) fBtn.remove();
-        if (App.tts) App.tts.speak(fq, { el: qp, rate: 0.95 });
-        sub.appendChild(
-          h('button', { type: 'button', class: 'btn small coral', onclick: function () {
-            var c = capture(sub, {
-              time: opts.followTime || 40,
-              voice: r.voice,
-              compact: true,
-              onDone: function (fr) {
-                subs.splice(subs.indexOf(c), 1);
-                if (fr.audioUrl) urls.push(fr.audioUrl);
-                sub.innerHTML = '';
-                if (fr.text) sub.appendChild(h('p', { class: 'or-mine' }, fr.text));
-                if (fr.audioUrl) sub.appendChild(h('audio', { controls: true, src: fr.audioUrl, class: 'or-audio' }));
-                sub.appendChild(h('p', { class: 'or-fq-used' }, mmss(fr.sec) + ' · 처음 답과 어긋나지 않았나요?'));
-              },
-            });
-            subs.push(c);
-          } }, r.voice ? '바로 답하기 0:40' : '바로 쓰기 0:40')
-        );
-        card.scrollIntoView({ block: 'nearest', behavior: App.reducedMotion && App.reducedMotion() ? 'auto' : 'smooth' });
-      }
-      if (item.follow.length) {
-        tail.appendChild(fBtn);
-        stage.appendChild(tail);
-      }
+      var before = notes.get(item.id);
+      var first = turns[0];
+      if (first.text) notes.set(item.id, first.text);
 
-      var more = h('div', { class: 'or-more' });
-      var sample = h('div', { class: 'or-sample', hidden: true, html: App.fmt(item.sample || '') });
-      if (item.sample) {
-        more.appendChild(h('button', { type: 'button', class: 'btn small ghost', onclick: function () { sample.hidden = !sample.hidden; } }, item.kind === 'self' ? '예시 답변 (남의 답)' : '예시 답변'));
-        more.appendChild(sample);
-        stage.appendChild(more);
+      var mine = h('div', { class: 'or-turns' });
+      turns.forEach(function (t, i) {
+        mine.appendChild(turnBlock(t, i ? t.q : null));
+      });
+      stage.appendChild(mine);
+      if (before && first.text && before.text !== first.text) {
+        stage.appendChild(h('details', { class: 'or-old' }, h('summary', null, '지난번 답과 견주기 · ' + dayText(before.at)), h('p', { class: 'or-mine' }, before.text)));
       }
+      stage.appendChild(lookBlock(item));
+      var sample = sampleBlock(item);
+      if (sample) stage.appendChild(sample);
 
-      var acts = h('div', { class: 'or-acts' }, h('button', { type: 'button', class: 'btn small ghost', onclick: ready }, '다시'));
-      if (opts.onNext) acts.appendChild(h('button', { type: 'button', class: 'btn', onclick: opts.onNext }, '다음 →'));
+      var acts = h('div', { class: 'or-acts' }, h('button', { type: 'button', class: 'btn small ghost', onclick: function () { ready(0); } }, '다시'));
+      if (opts.onNext) acts.appendChild(h('button', { type: 'button', class: 'btn', onclick: opts.onNext }, '다음'));
       stage.appendChild(acts);
     }
 
-    ready();
+    ready(0);
     return {
       destroy: function () {
         if (cap) cap.destroy();
-        stopSubs();
-        urls.forEach(function (u) {
-          URL.revokeObjectURL(u);
-        });
+        cap = null;
+        sess.destroy();
+        if (App.tts) App.tts.stop();
       },
     };
   }
 
-  App.oral = { mount: mount, log: log, notes: notes, mocks: mocks, dayText: dayText, capture: capture, mirror: mirror, checklist: checklist, passageBox: passageBox, mmss: mmss, stats: speechStats };
+  App.oral = {
+    mount: mount,
+    session: session,
+    capture: capture,
+    turnBlock: turnBlock,
+    lookBlock: lookBlock,
+    sampleBlock: sampleBlock,
+    passageBox: passageBox,
+    modePicker: modePicker,
+    wantsVideo: wantsVideo,
+    log: log,
+    notes: notes,
+    mocks: mocks,
+    pref: pref,
+    dayText: dayText,
+    mmss: mmss,
+    FOLLOW_TIME: FOLLOW_TIME,
+  };
 })();

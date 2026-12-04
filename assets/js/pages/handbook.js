@@ -15,11 +15,8 @@
   var mapBand = 'high';
 
   var TONES = ['', 'tone-coral', 'tone-mint', 'tone-amber', 'tone-violet'];
-  /* 학년군(고등학교는 과목 묶음)마다 보여 줄 말. 단원 파일이 실려 있으면 문이 열리고, 없으면 ‘준비 중’으로 성취기준만 보여 준다. */
+  /* 학년군(고등학교는 과목 묶음)마다 보여 줄 말. 중학교와 고등학교 공통국어만 싣는다. */
   var BAND_INFO = {
-    '1-2': { no: '1·2', name: '초등 1~2학년', sub: '한글 깨치기부터 문장, 이야기, 그림일기까지' },
-    '3-4': { no: '3·4', name: '초등 3~4학년', sub: '문단과 글의 짜임, 국어사전, 의견과 토의, 매체 예절' },
-    '5-6': { no: '5·6', name: '초등 5~6학년', sub: '토의와 토론, 주장하는 글, 문장 성분, 작품 깊이 읽기' },
     '7-9': {
       no: '중',
       name: '중학교 1~3학년',
@@ -109,11 +106,11 @@
     return n;
   }
 
-  /* 보여 주는 차례는 고등 공통국어 → 중학교 → 초등 5~6 → 3~4 → 1~2 (학원에서 고등부를 가장 먼저 찾으므로) */
+  /* 보여 주는 차례는 고등 공통국어 → 중학교 (면접을 앞둔 고등부를 먼저 찾으므로) */
   function bandKeys() {
     return (ST.bandOrder || Object.keys(ST.bands))
       .filter(function (k) {
-        return BAND_INFO[k];
+        return BAND_INFO[k] && bandUnits(k).length;
       })
       .slice()
       .reverse();
@@ -170,26 +167,22 @@
       'div',
       { class: 'hello' },
       h('div', { class: 'hello-cat', html: App.cat.sit({ mood: 'happy' }) }),
-      h('p', {
-        class: 'hello-bubble',
-        html: '안녕? 나는 랙돌 고양이 <b>' + App.esc(App.config.cat) + '</b>야.<br>' + (name ? '<b>' + App.esc(name) + '</b>' + H.josa(name, '아/야') + ', ' : '') + '나랑 같이 국어 공부하자!',
-      })
+      h('p', { class: 'hello-bubble', html: name ? '<b>' + App.esc(name) + '</b>' + H.josa(name, '아/야') + ', 안녕!' : '안녕!' })
     );
-    var steps = h('ol', { class: 'steps' }, h('li', { html: '<b>학년과 학기</b>를 골라요.' }), h('li', { html: '<b>단원 두루마리</b>를 펼쳐요.' }), h('li', { html: '그림을 눌러 보고 <b>확인 문제</b>를 풀면 발도장 꾹!' }));
 
     var left = page('left', {
       running: '처음',
       no: 1,
-      body: [hello, steps, progressBox('모은 발도장', doneCount(all), all.length), h('p', { class: 'note-line' }, '공부한 기록은 이 기기에만 저장돼요. 표지에 이름을 써 두면 ' + App.config.cat + '가 이름을 불러 줘요.')],
+      body: [hello, progressBox('모은 발도장', doneCount(all), all.length)],
     });
 
-    var rightBody = [title('어디부터 할까요?')];
+    var rightBody = [title('단원 고르기')];
     if (last) {
       rightBody.push(
         h('div', { class: 'picks' }, pick({ tone: 'tone-coral', no: '↩', title: '이어서 하기', sub: App.semName(last) + ' ' + last.no + '단원 · ' + last.title, href: '#/u/' + last.id }))
       );
     }
-    /* 고등 공통국어는 맨 위에 큰 카드로, 나머지 학년군은 작은 카드로 나란히: 중학교 · 초등 5~6 · 3~4 / 1~2 · 교육과정 지도 */
+    /* 고등 공통국어는 맨 위에 큰 카드로, 중학교와 교육과정 지도는 작은 카드로 나란히 */
     var keys = bandKeys();
     var top = keys[0];
     var topUnits = bandUnits(top);
@@ -227,10 +220,9 @@
     });
     tiles.appendChild(pick({ tile: true, tone: 'tone-mint', no: '지도', title: '교육과정 지도', meta: '성취기준 한눈에', tip: '단원과 성취기준이 어떻게 이어지는지 한눈에 보기', href: '#/map' }));
     rightBody.push(tiles);
-    rightBody.push(h('p', { class: 'note-line' }, '고등 공통국어부터 중학교, 초등학교까지 학년을 고르면 학기와 단원이 나와요.'));
 
     if (marks.length) {
-      rightBody.push(h('p', { class: 'note-line' }, '책갈피를 끼운 단원'));
+      rightBody.push(h('p', { class: 'note-line' }, '책갈피'));
       var mk = h('div', { class: 'std-units dom-읽기' });
       marks.forEach(function (u) {
         mk.appendChild(h('a', { href: '#/u/' + u.id }, unitShort(u)));
@@ -271,31 +263,13 @@
     var band = ST.bands[key];
     var info = BAND_INFO[key];
     if (!band) return spreadHome();
-    if (!info) return spreadHome();
+    if (!info || !bandOpen(key)) return spreadHome();
     var label = info.name;
     var chips = h('div', { class: 'dom-row' });
     ST.order.forEach(function (d) {
       chips.appendChild(domChip(d, d + ' ' + band.domains[d].length));
     });
     var since = band.applied || '이 교육과정은 ' + band.since + '부터 ' + band.grades.join('·') + '학년에 적용되었어요.';
-
-    if (!bandOpen(key)) {
-      return {
-        left: page('left', {
-          running: label,
-          no: 3,
-          body: [
-            title(label, { href: '#/home', label: '처음으로' }),
-            h('span', { class: 'soon-stamp' }, '준비 중'),
-            h('p', { class: 'page-sub' }, '이 학년의 단원 두루마리는 지금 만들고 있어요. 그동안 무엇을 배우는지 오른쪽에서 성취기준을 미리 볼 수 있어요.'),
-            chips,
-            h('p', { class: 'note-line' }, since),
-            h('p', { class: 'note-line' }, '출처: ' + ST.source),
-          ],
-        }),
-        right: page('right', { running: '배울 내용 미리 보기', no: 4, body: [title('이 학년에서 배우는 것'), stdList(key, false)] }),
-      };
-    }
 
     var units = bandUnits(key);
     var sems = App.semesters.filter(function (s) {
@@ -355,7 +329,7 @@
   function spreadToc(key) {
     var sem = App.semester(key);
     var list = sem ? App.unitsOf(key) : [];
-    if (!sem || !list.length) return spreadBand(sem ? sem.band : '1-2');
+    if (!sem || !list.length) return spreadBand(sem ? sem.band : 'high');
     var half = Math.ceil(list.length / 2);
     /* 한 쪽에 다섯 단원이 넘게 들어가면 카드를 조금 촘촘하게 놓는다 */
     var dense = half > 4 ? ' is-dense' : '';
@@ -368,7 +342,7 @@
     var backLabel = sem.band === 'high' ? '과목 고르기' : '학기 고르기';
     return {
       left: page('left', { running: name, no: 5, body: [title(name + ' · 목차', { href: '#/band/' + sem.band, label: backLabel }), h('p', { class: 'page-sub' }, sem.title + ' — ' + sem.desc), leftPicks] }),
-      right: page('right', { running: '목차', no: 6, body: [rightPicks, h('p', { class: 'note-line' }, '단원을 누르면 두루마리가 펼쳐져요. 다 읽고 발도장을 찍으면 🐾 표시가 남아요.')] }),
+      right: page('right', { running: '목차', no: 6, body: [rightPicks] }),
     };
   }
 
@@ -408,11 +382,9 @@
         no: 3,
         body: [
           title('교육과정 지도', { href: '#/home', label: '처음으로' }),
-          h('p', { class: 'page-sub' }, App.config.brand + '의 단원은 2022 개정 국어과 교육과정의 성취기준에 맞추어 만들었어요. 오른쪽에서 성취기준마다 어느 단원에서 배우는지 볼 수 있어요.'),
           tabs,
           h('p', { class: 'note-line' }, '영역별로 단원과 이어진 성취기준 수'),
           legend,
-          h('p', { class: 'note-line' }, '성취기준은 과목(고등학교 공통국어1·2)이나 학년군(중학교 1~3학년, 초등 5~6, 3~4, 1~2학년)마다 정해져 있어요. 그래서 한 성취기준을 여러 학기에 걸쳐 조금씩 깊게 배우기도 해요.'),
           h('p', { class: 'note-line' }, '성취기준과 해설 문구 출처: ' + ST.source),
         ],
       }),
@@ -484,7 +456,7 @@
     var p = location.hash.replace(/^#\/?/, '').split('/');
     if (!p[0]) return { name: 'cover', depth: 0 };
     if (p[0] === 'home') return { name: 'home', depth: 1 };
-    if (p[0] === 'band' && ST.bands[p[1]]) return { name: 'band', key: p[1], depth: 2 };
+    if (p[0] === 'band' && BAND_INFO[p[1]]) return { name: 'band', key: p[1], depth: 2 };
     if (p[0] === 'map') return { name: 'map', depth: 2 };
     if (p[0] === 'toc' && App.semester(p[1])) return { name: 'toc', key: p[1], depth: 3 };
     if (p[0] === 'u' && App.unitById(p[1])) return { name: 'unit', id: p[1], depth: 4 };

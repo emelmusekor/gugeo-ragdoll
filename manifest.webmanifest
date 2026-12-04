@@ -1,9 +1,9 @@
 {
   "name": "국어하니",
   "short_name": "국어하니",
-  "description": "읽고, 말로 답하는 국어. 면접 연습 · 국어 공책 · 문학 서고 · 방탈출 · 수능·LEET",
+  "description": "말로 답하는 국어. 질문 하나에 말로 답하는 면접 연습.",
   "lang": "ko",
-  "start_url": "./index.html",
+  "start_url": "./index.html#/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fbf7ee",
@@ -28,12 +28,16 @@
   ],
   "shortcuts": [
     {
-      "name": "면접 연습",
-      "url": "./interview.html"
+      "name": "질문",
+      "url": "./index.html#/"
     },
     {
       "name": "모의 면접",
-      "url": "./interview.html#/mock"
+      "url": "./index.html#/mock"
+    },
+    {
+      "name": "내 노트",
+      "url": "./index.html#/notes"
     },
     {
       "name": "국어 공책",

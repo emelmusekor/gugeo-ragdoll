@@ -3,15 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>국어하니 — 읽고, 말로 답하는 국어</title>
-    <meta
-      name="description"
-      content="읽고 말로 답하는 국어 면접 연습과 모의 면접. 랙돌 고양이 하니와 함께하는 국어. 고등학교 공통국어1·2부터 중학교, 초등학교 1학년까지 2022 개정 교육과정 성취기준에 맞춘 단원별 두루마리, 움직이는 그림, 확인 문제, 인쇄 학습지를 가입 없이 무료로."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="국어하니 — 읽고, 말로 답하는 국어" />
-    <meta property="og:description" content="읽고 말로 답하는 국어 면접 연습과 모의 면접. 랙돌 고양이 하니와 함께하는 고·중·초 국어. 고등 공통국어부터 초등 첫 글자까지, 교육과정 성취기준에 맞춘 단원 두루마리와 인쇄 학습지를 무료로." />
+    <title>국어하니 — 말로 답하는 국어</title>
+    <meta name="description" content="질문 하나에 말로 답하고, 이어지는 꼬리 질문에 답하고, 내 답을 다시 보는 국어 면접 연습. 고등 공통국어와 중학교 국어." />
     <link rel="canonical" href="https://korean-hani.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="국어하니 — 말로 답하는 국어" />
+    <meta property="og:description" content="질문 하나에 말로 답하고, 이어지는 꼬리 질문에 답하고, 내 답을 다시 보는 국어 면접 연습." />
     <meta property="og:url" content="https://korean-hani.pages.dev/" />
     <meta property="og:image" content="https://korean-hani.pages.dev/assets/img/og.png" />
     <meta property="og:site_name" content="국어하니" />
@@ -27,255 +24,42 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="assets/css/base.css" />
-    <link rel="stylesheet" href="assets/css/cover.css" />
-    <link rel="stylesheet" href="assets/css/widgets.css" />
-    <link rel="stylesheet" href="assets/css/widgets-play.css" />
-    <link rel="stylesheet" href="assets/css/landing.css" />
+    <link rel="stylesheet" href="assets/css/oral.css" />
+    <link rel="stylesheet" href="assets/css/interview.css" />
   </head>
-  <body id="top">
+  <body class="iv-page">
     <header class="site-head">
       <div class="wrap">
-        <a class="logo" href="#top" aria-label="국어하니 처음으로">
+        <a class="logo" href="#/" aria-label="국어하니 처음으로">
           <span data-yarn></span><span data-brand="brand">국어하니</span>
         </a>
-        <nav class="site-nav" aria-label="주요 메뉴">
-          <a href="interview.html">면접</a>
-          <a href="handbook.html#/band/high">고등 공통국어</a>
-          <a href="handbook.html#/band/7-9">중학교</a>
-          <a href="handbook.html#/home">초등</a>
-          <a href="archive.html">문학 서고</a>
-          <a href="escape.html">방탈출</a>
-          <a href="exam.html">수능·LEET</a>
-          <a href="#shelf" data-filter="all">학습지 서랍</a>
-          <a href="maru.html">마루</a>
-        </nav>
-        <a class="btn small" href="handbook.html" id="continue-btn">공책 펴기</a>
+        <nav class="site-nav" aria-label="주요 메뉴"></nav>
       </div>
     </header>
 
-    <main>
-      <!-- ───── 첫 화면 ───── -->
-      <section class="hero" id="hero">
-        <canvas class="hero-play" aria-hidden="true"></canvas>
-        <div class="wrap hero-inner">
-          <div class="hero-cat" id="hero-cat" data-cat="sit"></div>
-          <h1 class="hero-title">
-            <span class="sr-only" data-brand="brand">국어하니</span>
-            <span class="wongoji" aria-hidden="true" id="hero-wordmark"></span>
-          </h1>
-          <p class="hero-tag">읽고, <strong>말로 답하는</strong> 국어 · 고등 공통국어부터 초등까지</p>
-          <div class="hero-cta">
-            <a class="btn coral" href="interview.html">면접 연습 시작</a>
-            <a class="btn" href="handbook.html">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.6-.9 5.3-.6 8 1v12c-2.7-1.6-5.4-1.9-8-1zM20 5.5c-2.6-.9-5.3-.6-8 1v12c2.7-1.6 5.4-1.9 8-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              공책 펼치기
-            </a>
-            <a class="btn ghost" href="handbook.html#/band/high">고등 공통국어 바로 가기</a>
-          </div>
-          <p class="hero-note">가입 없이 전부 무료 · 2022 개정 교육과정 성취기준 연동</p>
-
-          <div class="hero-toy" aria-live="polite">
-            <p class="hero-toy-hint">털실 공을 톡 쳐서 <b class="c">자음자</b>와 <b class="v">모음자</b>를 차례로 맞혀 보세요. 글자가 돼요!</p>
-            <div class="wongoji hero-strip" id="hero-strip" aria-label="털실 공으로 만든 글자"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───── 새 공간: 문학 서고 · 문학 방탈출 · 수능·LEET ───── -->
-      <section class="doors" id="doors">
-        <div class="wrap">
-          <p class="eyebrow">국 어 하 니 의 &nbsp;다 섯 &nbsp;개 의 &nbsp;문</p>
-          <h2 class="display">공통국어 다음 걸음까지,<br />말하고 모으고 풀고 탈출해요</h2>
-          <a class="iv-door" href="interview.html">
-            <span class="iv-door-k">면접 연습</span>
-            <b class="display">읽고, 말로 답하고, 꼬리 질문까지</b>
-            <span>제시문을 읽고 시간 안에 말로 답하면 받아 적고 녹음해요. 꼬리 질문에 바로 답하고, 내 말의 빠르기·첫마디·입버릇을 돌아봐요. 세 문항을 이어 보는 모의 면접, 묻는 사람이 들고 보는 면접관 화면, 정답 없는 ‘나를 묻는 질문’ 20개와 내 답변 노트.</span>
-            <span class="iv-door-go">면접 연습 시작 →</span>
-          </a>
-          <div class="door-grid">
-            <a class="door-card tone-violet" href="archive.html">
-              <span class="door-ico" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><rect x="6" y="8" width="8" height="32" rx="2" fill="currentColor" opacity=".55"/><rect x="16" y="6" width="8" height="34" rx="2" fill="currentColor"/><rect x="26" y="10" width="7" height="30" rx="2" fill="currentColor" opacity=".75"/><rect x="34" y="9" width="8" height="31" rx="2" transform="rotate(8 38 24)" fill="currentColor" opacity=".55"/><rect x="4" y="40" width="40" height="3" rx="1.5" fill="currentColor"/></svg>
-              </span>
-              <span class="door-k">문학 서고</span>
-              <b class="display">고대 가요부터 광복 이후까지</b>
-              <span>고대 가요부터 현대 소설까지 작품 카드 170여 편, 개념어 사전 67개, 시대·갈래별 연표, 내 서재, 한 줄 퀴즈. 수능 복합 지문처럼 ‘함께 읽기’ 짝을 이어 두었어요.</span>
-              <span class="door-go">서고 들어가기 →</span>
-            </a>
-            <a class="door-card tone-night" href="escape.html">
-              <span class="door-ico" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><rect x="10" y="4" width="28" height="40" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 4v40M10 17h28M10 30h28" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="25" r="2.6" fill="currentColor"/></svg>
-              </span>
-              <span class="door-k">문학 방탈출 · 3D</span>
-              <b class="display">시 한 구절이 열쇠가 되는 방</b>
-              <span>윤동주의 하숙방, 활빈당 은신처, 규방 글방, 현대시 낭송회 무대 등 방 9개. 3D 방을 걸어 다니며 홍길동·춘향·말뚝이에게 말을 걸고, 단서를 풀어 글자 조각으로 문을 열어요.</span>
-              <span class="door-go">방탈출 시작 →</span>
-            </a>
-            <a class="door-card tone-blue" href="exam.html">
-              <span class="door-ico" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><rect x="8" y="5" width="32" height="38" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M15 16h18M15 24h18M15 32h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="35" r="8" fill="currentColor"/><path d="M31.5 35l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-              <span class="door-k">수능·LEET 실전</span>
-              <b class="display">공통국어에서 수능, LEET까지</b>
-              <span>새로 쓴 독서·문학·언어 지문과 LEET 언어이해·추리논증 문항. 시간 재기, 형광펜, 근거 문단, 오답 노트.</span>
-              <span class="door-go">실전 풀기 →</span>
-            </a>
-            <a class="door-card tone-mint" href="my.html">
-              <span class="door-ico" aria-hidden="true">
-                <svg viewBox="0 0 48 48"><path d="M6 22 24 7l18 15v19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="28" width="12" height="15" rx="2" fill="currentColor"/></svg>
-              </span>
-              <span class="door-k">내 공부방</span>
-              <b class="display">진도와 기록을 한눈에</b>
-              <span>공책 진도, 면접 연습과 내 답변 노트, 서재, 방탈출 별, 실전 점수와 오답 노트를 모아 보고, 다음에 할 일을 추천받아요. 기록 파일로 다른 기기에 옮길 수도 있어요.</span>
-              <span class="door-go">공부방 가기 →</span>
-            </a>
-          </div>
-          <a class="today" id="today" href="archive.html" hidden>
-            <span class="today-k">🌙 오늘의 작품</span>
-            <span class="today-lines display" id="today-lines"></span>
-            <span class="today-meta" id="today-meta"></span>
-          </a>
-        </div>
-      </section>
-
-      <!-- ───── 쉼터: 하니네 마루 ───── -->
-      <section class="maru-intro" id="maru-intro">
-        <div class="wrap">
-          <a class="maru-card" href="maru.html" aria-label="하니네 마루로 놀러 가기">
-            <div class="maru-scene" data-scene="maru"></div>
-            <div class="maru-copy">
-              <p class="eyebrow">하 니 네 &nbsp;마 루</p>
-              <h2 class="display">공부하다 쉬고 싶을 땐,<br />하니네 마루에서 놀다 가요</h2>
-              <p>하니랑 끝말잇기 한 판, 초성 퀴즈 한 판. 오늘 떠오른 말로 삼행시를 지어 빨랫줄에 걸어 두고 가도 좋아요.</p>
-              <div class="maru-cta">
-                <span class="btn coral">마루로 놀러 가기 →</span>
-                <span class="maru-small">설치 없이 브라우저에서 바로</span>
-              </div>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- ───── 국어 공책(핸드북) ───── -->
-      <section class="book-intro" id="book-intro">
-        <div class="wrap book-intro-top">
-          <div class="book-copy">
-            <p class="eyebrow">국 어 &nbsp;공 책</p>
-            <h2 class="display">고등 공통국어부터 초등 첫 글자까지,<br />단원마다 두루마리 한 장</h2>
-            <p class="lead">
-              공책을 펴고 학년과 학기를 고르면 단원이 두루마리로 펼쳐져요. 움직이는 그림을 눌러 보고, 소리로 듣고, 확인 문제로 바로 익혀요.
-            </p>
-            <ul class="book-points">
-              <li><b>2022 개정 교육과정</b> 고등 공통국어1·2, 중학교 1~3학년, 초등 1~6학년 성취기준을 단원마다 연결했어요</li>
-              <li>고등·중학교 단원은 음운 변동, 문장의 짜임, 문학사, 논증을 <b>정리 표</b>와 움직이는 그림으로 한눈에 보여 줘요</li>
-              <li>초등 단원은 아직 글을 못 읽어도 괜찮아요. <b>설명을 소리로</b> 들려줘요</li>
-              <li>가입 없이 <b>전부 무료</b>, 진도는 이 기기에만 저장돼요</li>
-            </ul>
-            <a class="btn" href="handbook.html">공책 펼치기 →</a>
-          </div>
-          <a class="book-cover-link" href="handbook.html" aria-label="국어 공책 펼치기">
-            <div data-cover></div>
-          </a>
-        </div>
-
-        <div class="wrap">
-          <div class="demo-frame">
-            <div class="demo-rail" id="demo-rail" aria-hidden="true">
-              <span class="is-on">음운 변동의 네 가지 유형</span>
-              <span>교체: 다른 소리로 바뀌어요</span>
-              <span>탈락·첨가·축약</span>
-              <span>발음과 표기에 적용하기</span>
-              <span>한 장 요약</span>
-            </div>
-            <div class="demo-paper">
-              <div class="demo-bar">
-                <span id="demo-crumb">공통국어1 · 3단원 · 음운 변동</span>
-                <span class="demo-live">직접 눌러 보세요</span>
-              </div>
-              <div class="demo-body">
-                <p class="demo-lead" id="demo-lead">어떤 음운이 놓인 자리에 따라 다른 음운으로 바뀌는 현상을 <mark>음운 변동</mark>이라고 해요. 소리가 바뀐 낱말을 네 가지 유형으로 나누어 보세요.</p>
-                <div id="demo-widget"></div>
-              </div>
-            </div>
-          </div>
-          <p class="demo-caption" id="demo-caption">공책 펴기 → 고등 공통국어1 → 3단원 「음운 변동」 두루마리의 움직이는 그림</p>
-        </div>
-
-        <div class="wrap">
-          <div class="domains">
-            <div class="domains-head">
-              <h3 class="display">교육과정과 이렇게 이어져요</h3>
-              <p>
-                고등 공통국어부터 초등까지, 국어과 교육과정의 여섯 영역을 고르게 담았어요. 단원마다 어떤 성취기준을 배우는지 표시해 두었습니다.
-                <a href="handbook.html#/map">교육과정 지도 보기 →</a>
-              </p>
-            </div>
-            <div class="band-switch" id="band-switch" role="tablist" aria-label="학년군 고르기"></div>
-            <div class="domain-grid" id="domain-grid"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───── 학습지 서랍 ───── -->
-      <section class="shelf" id="shelf">
-        <div class="wrap">
-          <p class="eyebrow">학 습 지 &nbsp;서 랍</p>
-          <h2 class="display">화면에서 배운 건, 손으로 한 번 더.</h2>
-          <p class="lead">회원가입 없이 바로 인쇄하거나 PDF로 저장하세요. 따라 쓰기와 받아쓰기부터 토론 준비표, 논증 분석표까지 A4에 맞춰 두었어요.</p>
-          <div class="shelf-filter" id="shelf-filter" role="tablist" aria-label="학습지 종류"></div>
-          <div class="shelf-grid" id="shelf-grid"></div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-foot">
-      <div class="wrap">
-        <div class="logo"><span data-yarn></span><span data-brand="brand">국어하니</span></div>
-        <p>
-          단원은 2022 개정 국어과 교육과정(교육부 고시 제2022-33호 [별책 5])의 고등학교 ‘공통국어1’, ‘공통국어2’와 중학교 1~3학년·초등학교 1~6학년 ‘국어’ 성취기준에 맞추어 구성했습니다.
-          교과서 본문은 싣지 않았으며, 이 사이트의 글과 그림은 새로 쓰고 그렸습니다. 중·고 문학 단원에 인용한 작품은 옛 문학과 저작권 보호 기간이 끝난 작품입니다.
-        </p>
-        <p>학습 기록과 이름은 서버로 보내지 않고 이 기기의 브라우저에만 저장됩니다.</p>
+    <div class="iv-sub">
+      <div class="iv-sub-in">
+        <div class="iv-band" id="iv-band" role="tablist" aria-label="학교급"></div>
+        <a class="iv-top-link" href="#/list">목록</a>
       </div>
-    </footer>
+    </div>
+
+    <main class="iv-main" id="iv-main" aria-live="polite"></main>
+
+    <footer class="iv-foot">녹음과 영상은 이 기기 밖으로 나가지 않아요.</footer>
 
     <script src="assets/js/core/config.js"></script>
     <script src="assets/js/core/nav.js"></script>
     <script src="assets/js/core/dom.js"></script>
     <script src="assets/js/core/hangul.js"></script>
-    <script src="assets/js/core/strokes.js"></script>
     <script src="assets/js/core/cat.js"></script>
-    <script src="assets/js/core/scene.js"></script>
     <script src="assets/js/core/cover.js"></script>
     <script src="assets/js/core/tts.js"></script>
     <script src="assets/js/core/store.js"></script>
     <script src="assets/js/data/standards.js"></script>
-    <script src="assets/js/data/words.js"></script>
     <script src="assets/js/data/units.js"></script>
-    <script src="assets/js/data/sheets.js"></script>
-    <script src="assets/js/widgets/letters.js"></script>
-    <script src="assets/js/widgets/play.js"></script>
-    <script src="assets/js/pages/landing.js"></script>
-    <script src="assets/js/data/literature.js"></script>
-    <script src="assets/js/data/literature-2.js"></script>
-    <script src="assets/js/data/literature-3.js"></script>
-    <script>
-      /* 오늘의 작품: 날짜로 골라 같은 날엔 같은 작품을 보여 줘요 */
-      (function () {
-        var L = window.App && App.lit;
-        if (!L) return;
-        var d = new Date();
-        var seed = d.getFullYear() * 400 + (d.getMonth() + 1) * 31 + d.getDate();
-        var pool = L.works.filter(function (w) { return w.lines && w.lines.length; });
-        var w = pool[seed % pool.length];
-        if (!w) return;
-        var lines = w.lines.filter(function (l) { return l && l !== '……'; }).slice(0, 4);
-        var box = document.getElementById('today');
-        box.href = 'archive.html#w=' + w.id;
-        document.getElementById('today-lines').innerHTML = lines.map(function (l) { return '<span>' + App.esc(l) + '</span>'; }).join('');
-        document.getElementById('today-meta').textContent = w.a + ' 「' + w.t + '」 · ' + w.theme + ' →';
-        box.hidden = false;
-      })();
-    </script>
+    <script src="assets/js/data/interview.js"></script>
+    <script src="assets/js/widgets/oral.js"></script>
+    <script src="assets/js/pages/interview.js"></script>
   </body>
 </html>
