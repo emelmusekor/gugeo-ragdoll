@@ -4,10 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>면접 연습 — 국어하니</title>
-    <meta name="description" content="제시문을 읽고 말로 답하고, 꼬리 질문까지 받아 보는 면접 연습. 모의 면접, 둘이서 하는 면접관 화면, 나를 묻는 질문. 고등 공통국어와 중학교 국어." />
+    <meta name="description" content="제시문을 읽고 말로 답하고, 꼬리 질문까지 받아 보는 국어 면접 연습. 모의 면접, 둘이서 하는 면접관 화면, 정답 없는 ‘나를 묻는 질문’. 고등 공통국어와 중학교 국어." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="국어하니 — 읽고, 말로 답하는 국어 면접" />
-    <meta property="og:description" content="제시문을 읽고 말로 답하고, 꼬리 질문까지 받아 보는 면접 연습. 모의 면접, 둘이서 하는 면접관 화면, 나를 묻는 질문. 고등 공통국어와 중학교 국어." />
+    <meta property="og:title" content="면접 연습 — 국어하니" />
+    <meta property="og:description" content="읽고, 말로 답하고, 꼬리 질문까지. 모의 면접과 면접관 화면으로 연습하는 국어 면접." />
+    <link rel="canonical" href="https://korean-hani.pages.dev/interview" />
+    <meta property="og:url" content="https://korean-hani.pages.dev/interview" />
+    <meta property="og:image" content="https://korean-hani.pages.dev/assets/img/og.png" />
+    <meta property="og:site_name" content="국어하니" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fbf7ee" />
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,18 +26,31 @@
     <link rel="stylesheet" href="assets/css/interview.css" />
   </head>
   <body class="iv-page">
-    <header class="iv-top">
-      <a class="iv-logo" href="index.html" aria-label="국어하니 처음으로"><span data-yarn></span><span data-brand="brand">국어하니</span></a>
-      <div class="iv-band" id="iv-band" role="tablist" aria-label="학교급"></div>
-      <a class="iv-top-link" href="#/mock">모의 면접</a>
-      <a class="iv-top-link" href="#/list">목록</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="logo" href="index.html" aria-label="국어하니 처음으로">
+          <span data-yarn></span><span data-brand="brand">국어하니</span>
+        </a>
+        <nav class="site-nav" aria-label="주요 메뉴"></nav>
+        <a class="btn small" href="handbook.html">공책 펴기</a>
+      </div>
     </header>
+
+    <div class="iv-sub">
+      <div class="iv-sub-in">
+        <a class="iv-sub-title" href="#/">면접 연습</a>
+        <div class="iv-band" id="iv-band" role="tablist" aria-label="학교급"></div>
+        <a class="iv-top-link" href="#/mock">모의 면접</a>
+        <a class="iv-top-link" href="#/list">목록</a>
+      </div>
+    </div>
 
     <main class="iv-main" id="iv-main" aria-live="polite"></main>
 
     <footer class="iv-foot">답변과 녹음은 이 기기에만 남아요. 받아쓰기는 브라우저의 음성 인식을 씁니다.</footer>
 
     <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/nav.js"></script>
     <script src="assets/js/core/dom.js"></script>
     <script src="assets/js/core/hangul.js"></script>
     <script src="assets/js/core/cat.js"></script>

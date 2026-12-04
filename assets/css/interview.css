@@ -348,3 +348,35 @@
   font-size: 13.5px;
   color: var(--ink-3);
 }
+
+/* ───── 공통 머리 줄 아래, 면접 연습 안에서 쓰는 줄 ───── */
+.iv-sub {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.iv-sub-in {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+.iv-sub-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .iv-sub-in {
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  .iv-sub-title {
+    font-size: 15.5px;
+  }
+}

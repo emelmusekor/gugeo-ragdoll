@@ -1,4 +1,4 @@
-/* 내 공부방: 공책 · 서고 · 방탈출 · 실전 기록을 한곳에 모으고, 기록을 파일로 옮긴다 */
+/* 내 공부방: 공책 · 면접 · 서고 · 방탈출 · 실전 기록을 한곳에 모으고, 기록을 파일로 옮긴다 */
 (function () {
   var App = window.App;
   var h = App.h;
@@ -8,6 +8,16 @@
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
   }
   function kv(k) { return App.store.kv(k); }
+
+  /* 면접 연습 기록은 말로 답하기 위젯(oral.js)이 따로 둔다: <storageKey>.interview = { 문항 id: {count, last, got, total, sec} } */
+  var IV_KEY = ((App.config && App.config.storageKey) || 'gugeo-ragdoll.v1') + '.interview';
+  function ivLog() {
+    try { return JSON.parse(localStorage.getItem(IV_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function dayText(ms) {
+    var d = new Date(ms);
+    return d.getMonth() + 1 + '월 ' + d.getDate() + '일';
+  }
   function stars(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
 
   /* 날짜로 고르는 오늘의 작품 (같은 날엔 모두에게 같은 작품) */
@@ -56,6 +66,12 @@
     tried.forEach(function (x) { var b = kv('examBest:' + x.id); right += b.score; total += b.n; });
     var notes = kv('examNotes') || [];
 
+    /* 면접 */
+    var iv = ivLog();
+    var ivIds = Object.keys(iv).sort(function (a, b) { return (iv[b].last || 0) - (iv[a].last || 0); });
+    var ivTimes = ivIds.reduce(function (n, id) { return n + (iv[id].count || 0); }, 0);
+    var ivAll = (App.interviews || []).length;
+
     /* 인사 */
     var name = App.store.name();
     var greet = h('section', { class: 'my-hero' },
@@ -63,12 +79,13 @@
       h('div', { class: 'my-hero-copy' },
         h('p', { class: 'eyebrow' }, '내 공 부 방'),
         h('h1', { class: 'display' }, (name ? name + ', ' : '') + '오늘도 한 걸음!'),
-        h('p', { class: 'lead' }, '국어 공책, 문학 서고, 방탈출, 실전 문제에서 쌓은 기록을 한곳에 모았어요. 기록은 이 기기의 브라우저에만 있으니, 다른 기기로 옮길 땐 아래 ‘기록 옮기기’를 써 주세요.'),
+        h('p', { class: 'lead' }, '국어 공책, 면접 연습, 문학 서고, 방탈출, 실전 문제에서 쌓은 기록을 한곳에 모았어요. 기록은 이 기기의 브라우저에만 있으니, 다른 기기로 옮길 땐 아래 ‘기록 옮기기’를 써 주세요.'),
         h('label', { class: 'my-name' }, '내 이름 ',
           h('input', { type: 'text', maxlength: '12', value: name, placeholder: '이름이나 별명', 'aria-label': '내 이름', onchange: function (e) { App.store.name(e.target.value.trim()); render(); } }))));
     root.appendChild(greet);
 
     root.appendChild(h('div', { class: 'my-tiles' },
+      tile(ivAll ? ivIds.length + '/' + ivAll : ivIds.length, '면접 질문 연습', ivTimes ? '모두 ' + ivTimes + '번 답했어요' : '아직 기록 없음', 'tone-ink', 'interview.html'),
       tile(done.length, '공책 단원 완료', '확인 문제 ' + solvedQ + '개 맞힘', 'tone-blue', 'handbook.html'),
       tile(shelf.length, '서재에 담은 작품', '전체 ' + App.lit.works.length + '편 중', 'tone-violet', 'archive.html'),
       tile(cleared.length + '/' + rooms.length, '방탈출 성공', '별 ' + starSum + '/' + rooms.length * 3, 'tone-night', 'escape.html'),
@@ -88,6 +105,7 @@
     } else {
       next.appendChild(h('a', { class: 'my-card', href: 'handbook.html' }, h('span', { class: 'my-card-k' }, '📒 국어 공책'), h('b', { class: 'display' }, '첫 단원 펼치기'), h('small', null, '학년과 학기를 골라요')));
     }
+    next.appendChild(h('a', { class: 'my-card', href: 'interview.html#/mock' }, h('span', { class: 'my-card-k' }, '🎤 모의 면접'), h('b', { class: 'display' }, ivIds.length ? '세 문항 이어서 보기' : '첫 면접 연습 해 보기'), h('small', null, '꼬리 질문까지 · 8분쯤')));
     var roomNext = rooms.filter(function (r) { return !kv('escapeBest:' + r.id); })[0];
     if (roomNext) next.appendChild(h('a', { class: 'my-card', href: 'escape.html#' + roomNext.id }, h('span', { class: 'my-card-k' }, '🗝️ 다음 방탈출'), h('b', { class: 'display' }, roomNext.title), h('small', null, roomNext.sub)));
     var setNext = sets.filter(function (x) { return !kv('examBest:' + x.id); })[0];
@@ -95,6 +113,20 @@
     var tw = todayWork();
     if (tw) next.appendChild(h('a', { class: 'my-card is-today', href: 'archive.html#w=' + tw.id }, h('span', { class: 'my-card-k' }, '🌙 오늘의 작품'), h('b', { class: 'display' }, '「' + tw.t + '」'), h('small', null, tw.a + ' · ' + tw.theme)));
     root.appendChild(section('이어서 하기', next));
+
+    /* 면접 연습 기록 */
+    var il = h('div', { class: 'my-rooms' });
+    ivIds.slice(0, 8).forEach(function (id) {
+      var r = iv[id];
+      var q = App.interviewById ? App.interviewById(id) : null;
+      il.appendChild(h('a', { class: 'my-room is-done', href: 'interview.html#/q/' + id },
+        h('b', null, q ? q.title : id),
+        h('span', { class: 'my-stars' }, r.total ? r.got + '/' + r.total : '해 봄'),
+        h('small', null, (q ? q.type + ' · ' : '') + (r.last ? dayText(r.last) : '') + (r.count > 1 ? ' · ' + r.count + '번' : ''))));
+    });
+    root.appendChild(section('면접 연습',
+      ivIds.length ? il : h('p', { class: 'my-empty' }, '아직 연습한 질문이 없어요. 면접 연습에서 질문에 말로 답하면 여기에 모여요.'),
+      h('a', { class: 'my-more', href: 'interview.html#/list' }, '질문 목록 →')));
 
     /* 방탈출 기록 */
     var rl = h('div', { class: 'my-rooms' });
@@ -166,7 +198,7 @@
     }
   }
   function exportFile() {
-    var data = { app: 'gugeo-hani', version: 1, savedAt: new Date().toISOString(), data: App.store.get() };
+    var data = { app: 'gugeo-hani', version: 1, savedAt: new Date().toISOString(), data: App.store.get(), interview: ivLog() };
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -186,6 +218,7 @@
         if (!obj || obj.app !== 'gugeo-hani' || !obj.data || typeof obj.data !== 'object') throw new Error('형식');
         if (!confirm('지금 이 기기의 기록을 불러온 파일의 기록으로 바꿀까요?')) return;
         localStorage.setItem((App.config && App.config.storageKey) || 'gugeo-ragdoll.v1', JSON.stringify(obj.data));
+        if (obj.interview && typeof obj.interview === 'object') localStorage.setItem(IV_KEY, JSON.stringify(obj.interview));
         status('기록을 불러왔어요. 화면을 새로 고칠게요.', true);
         setTimeout(function () { location.reload(); }, 600);
       } catch (err) {
@@ -196,8 +229,9 @@
     r.readAsText(f);
   }
   function resetAll() {
-    if (!confirm('이 기기에 저장된 모든 공부 기록(진도, 서재, 방탈출, 오답 노트)을 지울까요? 되돌릴 수 없어요.')) return;
+    if (!confirm('이 기기에 저장된 모든 공부 기록(진도, 면접 연습, 서재, 방탈출, 오답 노트)을 지울까요? 되돌릴 수 없어요.')) return;
     App.store.reset();
+    try { localStorage.removeItem(IV_KEY); } catch (e) {}
     render();
     status('모든 기록을 지웠어요.', true);
   }
@@ -206,5 +240,7 @@
     App.applyBrand();
     App.mountYarns();
     render();
+    /* 면접 문항 이름은 파일을 불러온 뒤에 채운다 */
+    if (App.loadInterviews) App.loadInterviews(render);
   });
 })();

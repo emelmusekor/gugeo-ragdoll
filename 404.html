@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>길을 잃었어요 — 국어하니</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#fbf7ee" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      /* 어느 깊이의 주소에서 열려도 보이도록 이 쪽은 다른 파일에 기대지 않는다 */
+      body { margin: 0; background: #fbf7ee; color: #2c2521; font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; line-height: 1.7; word-break: keep-all; }
+      .lost { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 40px 20px; text-align: center; box-sizing: border-box; }
+      .lost-mark { font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 22px; }
+      .lost h1 { margin: 8px 0 0; font-family: 'Gowun Batang', serif; font-size: 30px; }
+      .lost p { margin: 0; color: #5a4e45; }
+      .lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+      .lost-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fffdf8; color: #2c2521; border: 1.5px solid #d2c4ad; }
+      .lost-links a.main { background: #e8604c; border-color: #e8604c; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <main class="lost">
+      <div class="lost-mark">국어하니</div>
+      <h1>이 주소에는 아무것도 없어요</h1>
+      <p>주소가 바뀌었거나 잘못 들어온 것 같아요.</p>
+      <div class="lost-links">
+        <a class="main" data-to="">처음으로</a>
+        <a data-to="interview.html">면접 연습</a>
+        <a data-to="handbook.html">국어 공책</a>
+      </div>
+    </main>
+    <script>
+      /* github.io 에서는 /gugeo-ragdoll/ 아래, pages.dev 에서는 맨 위가 사이트의 처음이다 */
+      var root = /github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
+      document.querySelectorAll('[data-to]').forEach(function (a) { a.href = root + a.getAttribute('data-to'); });
+    </script>
+  </body>
+</html>
