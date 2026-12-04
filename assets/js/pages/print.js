@@ -301,15 +301,14 @@
   /* 면접 질문 카드: 문항마다 제시문 · 질문 · 메모 칸. key=1 이면 선생님용(요소 · 예시 답변 · 꼬리 질문) */
   function buildInterview(s, key) {
     var list = (App.interviews || []).filter(function (q) {
-      var b = App.interviewBand(q);
-      return b === s.band || b === 'all';
+      return App.interviewBand(q) === s.band;
     });
     var cards = list.map(function (q, i) {
       var u = q.unit && App.unitById && App.unitById(q.unit);
       var where = u ? App.semName(u) + ' ' + u.no + '단원 · ' + u.title : '';
       var card = h('div', { class: 'iv-pcard' + (key ? ' is-key' : '') });
       card.appendChild(
-        h('div', { class: 'iv-pcard-head' }, h('b', null, i + 1 + '. ' + q.title), h('span', null, q.type + ' · 준비 ' + Math.round(q.prep / 6) / 10 + '분 · 답변 ' + Math.round(q.time / 6) / 10 + '분'))
+        h('div', { class: 'iv-pcard-head' }, h('b', null, i + 1 + '. ' + q.title), h('span', null, (q.type === '나' ? '나를 묻는 질문' : q.type) + ' · 답변 ' + Math.round(q.time / 6) / 10 + '분'))
       );
       if (q.passage) {
         var ps = h('div', { class: 'iv-ppass' });
@@ -325,7 +324,8 @@
           h(
             'div',
             { class: 'iv-pkey' },
-            h('b', null, '답변에 들어가야 할 요소'),
+            h('b', null, '면접관이 보는 것'),
+            h('p', null, q.look),
             h(
               'ul',
               null,
@@ -333,10 +333,6 @@
                 return h('li', { html: App.fmt(p.text) });
               })
             ),
-            h('b', null, '면접관이 보는 것'),
-            h('p', null, q.look),
-            h('b', null, '예시 답변'),
-            h('p', { class: 'iv-psample', html: App.fmt(q.sample) }),
             h('b', null, '꼬리 질문'),
             h(
               'ul',
@@ -344,7 +340,9 @@
               q.follow.map(function (f) {
                 return h('li', { html: App.fmt(f) });
               })
-            )
+            ),
+            q.sample ? h('b', null, '예시 답변') : null,
+            q.sample ? h('p', { class: 'iv-psample', html: App.fmt(q.sample) }) : null
           )
         );
       } else {
@@ -358,7 +356,7 @@
     return [
       {
         title: s.title + (key ? ' (선생님용)' : ''),
-        sub: key ? '답변에 들어가야 할 요소, 예시 답변, 꼬리 질문을 함께 실었어요. 예시 답변은 정답이 아니라 하나의 보기예요.' : s.desc,
+        sub: key ? '면접관이 보는 것, 꼬리 질문, 예시 답변을 함께 실었어요. 예시 답변은 정답이 아니라 하나의 보기예요.' : s.desc,
         body: cards.length ? cards : [h('p', null, '아직 문항이 없어요.')],
         flow: true,
         noName: !!key,
@@ -404,7 +402,7 @@
     var titleEl = document.getElementById('toolbar-title');
     if (!sheet) {
       titleEl.textContent = '학습지를 찾을 수 없어요';
-      root.appendChild(h('p', { style: { textAlign: 'center', padding: '60px 20px' } }, '주소가 올바르지 않아요. ', h('a', { href: 'index.html#shelf', style: { textDecoration: 'underline' } }, '학습지 서랍'), '에서 다시 골라 주세요.'));
+      root.appendChild(h('p', { style: { textAlign: 'center', padding: '60px 20px' } }, '주소가 올바르지 않아요. ', h('a', { href: 'index.html#/list', style: { textDecoration: 'underline' } }, '목록'), '에서 다시 골라 주세요.'));
       document.getElementById('print-btn').hidden = true;
       return;
     }
