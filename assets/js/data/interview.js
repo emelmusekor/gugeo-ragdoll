@@ -16,16 +16,21 @@
      sample: '예시 답변. 말하듯이, 답변 시간 안에 말할 수 있는 길이',
      follow: ['꼬리 질문 1', '꼬리 질문 2'],
    });
-   keys 는 받아 적은 답변에 그 낱말이 있으면 요소를 ‘들어간 것 같아요’로 미리 표시하는 데만 씁니다. */
+   keys 는 받아 적은 답변에 그 낱말이 있으면 요소를 ‘들어간 것 같아요’로 미리 표시하는 데만 씁니다.
+
+   나를 묻는 질문은 unit 없이 kind:'self', band:'all', semKey:'self' 로 등록합니다(interview-self.js).
+   정해진 답이 없으므로 points 에 keys 를 두지 않고, 스스로 돌아볼 것만 적습니다. */
 (function () {
   var App = (window.App = window.App || {});
 
   App.interviews = [];
 
   /* 사이트에 실린 면접 문항 파일. 새 파일 interview-<key>.js 를 다 쓰면 여기에 더한다. */
-  App.interviewFiles = ['10-1', '10-2', '7', '8', '9'];
+  App.interviewFiles = ['self', '10-1', '10-2', '7', '8', '9'];
 
   App.INTERVIEW_TYPES = ['제시문', '개념 설명', '적용', '견해', '비교', '경험'];
+  /* 나를 묻는 질문(interview-self.js)의 갈래. kind:'self', band:'all' 로 등록되어 중 · 고 어디서나 나온다. */
+  App.SELF_TYPES = ['동기', '읽기', '관심', '기여', '동료', '경험', 'AI', '스피치'];
 
   App.interview = function (def) {
     if (!def || !def.id) return;
@@ -50,8 +55,9 @@
     });
   };
 
-  /* 학년군: high(공통국어) · 7-9(중학교) */
+  /* 학년군: high(공통국어) · 7-9(중학교) · all(나를 묻는 질문) */
   App.interviewBand = function (q) {
+    if (q.band) return q.band;
     var s = App.semester && App.semester(q.semKey);
     return s ? s.band : q.grade >= 10 ? 'high' : '7-9';
   };

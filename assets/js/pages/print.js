@@ -301,7 +301,8 @@
   /* 면접 질문 카드: 문항마다 제시문 · 질문 · 메모 칸. key=1 이면 선생님용(요소 · 예시 답변 · 꼬리 질문) */
   function buildInterview(s, key) {
     var list = (App.interviews || []).filter(function (q) {
-      return App.interviewBand(q) === s.band;
+      var b = App.interviewBand(q);
+      return b === s.band || b === 'all';
     });
     var cards = list.map(function (q, i) {
       var u = q.unit && App.unitById && App.unitById(q.unit);
