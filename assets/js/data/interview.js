@@ -5,6 +5,7 @@
    App.interview({
      id: '10-1-04-a',              // 단원 id + 문항 기호(a, b, c …)
      unit: '10-1-04',              // 이어진 단원. 사람을 묻는 문항(type '나')은 unit 없이 band: 'high' | '7-9' | '5-6' | '3-4' | '1-2' | 'all'
+     strand: 'read',               // 말하는 자리 줄기: me | show | why | read | face (없으면 type 으로 어림: App.strandOf)
      type: '제시문',               // 제시문 | 개념 설명 | 적용 | 견해 | 비교 | 경험 | 나
      title: '숨은 전제 찾기',      // 목록에 보이는 짧은 이름
      passage: { title, by, lines:[…], note },   // 제시문 (없으면 생략). 빈 줄은 ''
@@ -34,6 +35,30 @@
 
   /* 합치기 전의 문항 id → 지금 id. 기록과 내 답을 읽을 때 이어 준다(interview-me.js 에서 채운다) */
   App.interviewAlias = {};
+
+  /* 말하는 자리 다섯 줄기(초1~고3까지 같은 줄기가 깊어진다) + 면접(줄기들을 이어 묻는 자리) */
+  App.STRANDS = [
+    { key: 'me', name: '나를 말하기' },
+    { key: 'show', name: '그려 주기' },
+    { key: 'why', name: '까닭 대기' },
+    { key: 'read', name: '읽고 말하기' },
+    { key: 'face', name: '맞서 말하기' },
+  ];
+  App.strandName = function (key) {
+    if (key === 'interview') return '면접';
+    for (var i = 0; i < App.STRANDS.length; i++) if (App.STRANDS[i].key === key) return App.STRANDS[i].name;
+    return '';
+  };
+  /* 문항의 줄기. strand 칸이 없는 문항은 type 으로 어림한다 */
+  App.strandOf = function (q) {
+    if (q.strand && App.strandName(q.strand) && q.strand !== 'interview') return q.strand;
+    var t = q.type;
+    if (t === '나' || t === '경험') return 'me';
+    if (t === '개념 설명' || t === '적용') return 'show';
+    if (t === '견해') return 'why';
+    if (t === '제시문' || t === '비교' || t === '작품') return 'read';
+    return 'show';
+  };
 
   App.INTERVIEW_TYPES = ['제시문', '개념 설명', '적용', '견해', '비교', '경험', '나', '장면'];
 

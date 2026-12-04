@@ -1,10 +1,9 @@
 /* 장면 배경 그림: 초등 장면 문항(scene.place)에 쓰는 단순한 SVG 열 장.
    App.scenes.art(place)                 → <svg> 글자 (320×180, 곳이 없으면 집 안)
-   App.scenes.view(item, { mood })       → 그림 위에 하니와 역할 이름표를 얹은 요소
+   App.scenes.pick(ep)                   → 대화(ep)에 맞는 곳 이름
    곳 이름은 App.SCENE_PLACES 와 같다: home class yard shop library forest stage studio street room */
 (function () {
   var App = (window.App = window.App || {});
-  var h = App.h;
 
   var LINE = '#5e4e47';
   var P = {
@@ -149,19 +148,25 @@
     return svg((ART[place] || ART.home)());
   }
 
-  /* 그림 위에 하니(오른쪽 아래)와 역할 이름표를 얹는다 */
-  function view(item, o) {
-    o = o || {};
-    var sc = item.scene || {};
-    var el = h(
-      'div',
-      { class: 'sc sc-' + (ART[sc.place] ? sc.place : 'home') },
-      h('div', { class: 'sc-pic', html: art(sc.place) }),
-      h('span', { class: 'sc-hani', html: App.cat.head({ mood: o.mood || 'smile' }) }),
-      sc.role ? h('span', { class: 'sc-role' }, sc.role) : null
-    );
-    return el;
+  /* 문항에 맞는 배경: 장면 문항은 scene.place, 나머지는 줄기와 학교급에 맞는 곳 가운데 id 로 하나를 고른다 */
+  var BY_STRAND = {
+    me: ['room', 'home'],
+    show: ['studio', 'class'],
+    why: ['street', 'class'],
+    read: ['library'],
+    face: ['stage'],
+    interview: ['studio', 'class'],
+  };
+  function pick(ep) {
+    if (ep.place && ART[ep.place]) return ep.place;
+    var list = BY_STRAND[ep.strand] || ['room'];
+    if (ep.strand === 'me' && (ep.band === '1-2' || ep.band === '3-4' || ep.band === '5-6')) list = ['home', 'yard', 'room'];
+    var n = 0;
+    String(ep.id || '').split('').forEach(function (ch) {
+      n = (n * 31 + ch.charCodeAt(0)) % 9973;
+    });
+    return list[n % list.length];
   }
 
-  App.scenes = { art: art, view: view, places: Object.keys(ART) };
+  App.scenes = { art: art, pick: pick, places: Object.keys(ART) };
 })();

@@ -7,6 +7,7 @@
    App.cat.peek({mood})   턱을 걸친 모습    viewBox 240×214
    App.cat.yarn()         털실 공           viewBox 100×100
 
+   live: true 로 그리면 귀·눈동자·입·머리가 따로 움직이는 묶음이 된다. state(idle|talk|listen|think)는 CSS 가 바꾼다(talk.css).
    mood: smile | happy | wow | sad | angry | shy | think | sleepy | scared | wink */
 (function () {
   var App = (window.App = window.App || {});
@@ -45,9 +46,9 @@
     var open =
       '<g class="cat-eye" style="transform-origin:' + cx + 'px ' + cy + 'px">' +
       '<ellipse cx="' + cx + '" cy="' + cy + '" rx="15.5" ry="16.5" fill="url(#' + id + 'i)" stroke="' + C.line + '" stroke-width="3.5"/>' +
-      '<ellipse cx="' + (cx + px(mood, side)) + '" cy="' + (cy + py(mood)) + '" rx="' + (mood === 'scared' ? 4 : 6.5) + '" ry="' + (mood === 'scared' ? 6 : 10) + '" fill="' + C.pupil + '"/>' +
+      '<g class="cat-pupil"><ellipse cx="' + (cx + px(mood, side)) + '" cy="' + (cy + py(mood)) + '" rx="' + (mood === 'scared' ? 4 : 6.5) + '" ry="' + (mood === 'scared' ? 6 : 10) + '" fill="' + C.pupil + '"/>' +
       '<circle cx="' + (cx - 5 + px(mood, side)) + '" cy="' + (cy - 6 + py(mood)) + '" r="' + (mood === 'wow' ? 5.6 : 4.6) + '" fill="#fff"/>' +
-      '<circle cx="' + (cx + 5 + px(mood, side)) + '" cy="' + (cy + 6 + py(mood)) + '" r="2.2" fill="#fff" opacity=".9"/>' +
+      '<circle cx="' + (cx + 5 + px(mood, side)) + '" cy="' + (cy + 6 + py(mood)) + '" r="2.2" fill="#fff" opacity=".9"/></g>' +
       '</g>';
     var arcUp = '<path d="M' + (cx - 14) + ' ' + (cy + 4) + ' Q' + cx + ' ' + (cy - 14) + ' ' + (cx + 14) + ' ' + (cy + 4) + '" fill="none" stroke="' + C.line + '" stroke-width="4.5" stroke-linecap="round"/>';
     var arcDown = '<path d="M' + (cx - 13) + ' ' + (cy - 1) + ' Q' + cx + ' ' + (cy + 9) + ' ' + (cx + 13) + ' ' + (cy - 1) + '" fill="none" stroke="' + C.line + '" stroke-width="4.5" stroke-linecap="round"/>';
@@ -110,6 +111,12 @@
       '<path d="M46 92 C43 62 50 34 60 19 C77 27 95 42 105 58 Z" fill="' + C.seal + '" stroke="' + C.line + '" stroke-width="' + sw + '" stroke-linejoin="round"/>' +
       '<path d="M58 78 C57 60 60 45 65 36 C74 42 84 50 91 60 Z" fill="' + C.ear + '"/>' +
       '<path d="M62 74 q4 -8 2 -16 M70 72 q4 -6 4 -14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>';
+    var earL = ear;
+    var earR = '<g transform="translate(240 0) scale(-1 1)">' + ear + '</g>';
+    if (o.live) {
+      earL = '<g class="cat-ear cat-ear-l" style="transform-origin:76px 92px">' + ear + '</g>';
+      earR = '<g class="cat-ear cat-ear-r" style="transform-origin:164px 92px"><g transform="translate(240 0) scale(-1 1)">' + ear + '</g></g>';
+    }
     return (
       '<defs>' +
       '<radialGradient id="' + id + 'i" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="' + C.eye1 + '"/><stop offset=".55" stop-color="' + C.eye2 + '"/><stop offset="1" stop-color="' + C.eye3 + '"/></radialGradient>' +
@@ -117,8 +124,8 @@
       '<clipPath id="' + id + 'c"><path d="' + HEAD + '"/></clipPath>' +
       '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
       '</defs>' +
-      ear +
-      '<g transform="translate(240 0) scale(-1 1)">' + ear + '</g>' +
+      earL +
+      earR +
       '<path d="' + HEAD + '" fill="' + C.cream + '"/>' +
       '<g clip-path="url(#' + id + 'c)"><g filter="url(#' + id + 'b)" fill="url(#' + id + 'm)">' +
       '<path d="' + MASK_L + '"/><g transform="translate(240 0) scale(-1 1)"><path d="' + MASK_L + '"/></g>' +
@@ -138,7 +145,7 @@
       eye(86, 114, mood, -1, id) +
       eye(154, 114, mood, 1, id) +
       '<path d="M111 136 Q120 132 129 136 Q127 144 120 146 Q113 144 111 136 Z" fill="' + C.nose + '" stroke="' + C.line + '" stroke-width="2"/>' +
-      mouth(mood) +
+      (o.live ? '<g class="cat-m cat-m-closed">' + mouth(mood) + '</g><g class="cat-m cat-m-open">' + mouth('happy') + '</g>' : mouth(mood)) +
       extras(mood)
     );
   }
@@ -146,7 +153,7 @@
   function wrap(viewBox, inner, o, label) {
     var cls = 'cat' + (o.blink === false ? '' : ' cat-blink') + (o.class ? ' ' + o.class : '');
     return (
-      '<svg class="' + cls + '" viewBox="' + viewBox + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (o.label || label) + '">' + inner + '</svg>'
+      '<svg class="' + cls + '"' + (o.state ? ' data-state="' + o.state + '"' : '') + ' viewBox="' + viewBox + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (o.label || label) + '">' + inner + '</svg>'
     );
   }
 
@@ -176,7 +183,14 @@
       '<ellipse cx="98" cy="286" rx="21" ry="13" fill="' + C.white + '" ' + L + '/>' +
       '<ellipse cx="142" cy="286" rx="21" ry="13" fill="' + C.white + '" ' + L + '/>' +
       '<path d="M91 284 v8 M105 284 v8 M135 284 v8 M149 284 v8" fill="none" stroke="' + C.line + '" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>';
-    return wrap('0 0 240 306', body + face(o.mood || 'smile', id, o), o, '앉아 있는 랙돌 고양이 하니');
+    var f = face(o.mood || 'smile', id, o);
+    /* live: 머리를 한 묶음으로 만들어 기울이고, 생각할 때 점 셋을 띄운다 */
+    if (o.live) {
+      f =
+        '<g class="cat-head" style="transform-origin:120px 190px">' + f + '</g>' +
+        '<g class="cat-dots" fill="' + C.sealDark + '"><circle cx="202" cy="56" r="5"/><circle cx="218" cy="40" r="6.5"/><circle cx="238" cy="20" r="8"/></g>';
+    }
+    return wrap('0 0 240 306', body + f, o, '앉아 있는 랙돌 고양이 하니');
   }
 
   function peek(o) {

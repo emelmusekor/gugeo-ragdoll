@@ -389,21 +389,42 @@ mark {
 .site-head .btn {
   flex: none;
 }
-/* 앞 네 곳 뒤에 덜 도드라지게 붙는 곳들 */
-.site-nav a.is-sub {
-  padding: 8px 9px;
-  font-size: 13.5px;
+/* 더 보기: 나머지 메뉴를 하나로 접어 둔다 */
+.nav-more {
+  position: relative;
+}
+.nav-more-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--ink-3);
+  white-space: nowrap;
 }
-.site-nav a.is-sub.is-first {
-  margin-left: 8px;
-  padding-left: 15px;
-  border-radius: 0 10px 10px 0;
-  box-shadow: inset 1px 0 0 var(--line-2);
-}
-.site-nav a.is-sub:hover {
+.nav-more-btn:hover,
+.nav-more-btn[aria-expanded='true'],
+.nav-more-btn.is-here {
+  background: var(--paper-2);
   color: var(--ink);
+}
+.nav-more-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 168px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-2);
+}
+.nav-more-panel a {
+  display: block;
+  padding: 9px 12px;
+  font-size: 14.5px;
+  color: var(--ink-2);
 }
 .site-nav a[aria-current='page'] {
   color: var(--ink);
@@ -515,17 +536,26 @@ mark {
   background: var(--card);
   border: 1.5px solid var(--line);
 }
-.nav-drawer li.is-first {
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
 .nav-drawer li.is-sub a {
   padding: 9px 14px;
   background: transparent;
   border-color: transparent;
   color: var(--ink-2);
   font-size: 14.5px;
+}
+.nav-drawer-more-btn {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 14px;
+  color: var(--ink-3);
+  font-size: 14.5px;
+}
+.nav-drawer-more-btn[aria-expanded='true'] {
+  background: var(--paper-2);
+  color: var(--ink);
 }
 .nav-drawer li a[aria-current='page'] {
   border-color: var(--coral);

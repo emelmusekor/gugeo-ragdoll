@@ -17,7 +17,7 @@
     };
     var sheets = (App.sheets || [])
       .filter(function (s) {
-        return s.kind !== 'interview'; // 면접 질문 카드는 index.html#/list 에서 인쇄한다
+        return s.kind !== 'interview'; // 면접 질문 카드는 print.html 에서 인쇄한다
       })
       .map(function (s, i) {
         return { s: s, i: i };

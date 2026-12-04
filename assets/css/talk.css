@@ -1,0 +1,789 @@
+/* 대화 화면(하니와 말로 주고받기) + 살아 있는 하니.
+   화면 전체가 한 쪽짜리 그림책 무대: 위쪽에 배경과 큰 하니, 아래에 말풍선 하나와 큰 단추 하나. */
+
+/* ───── 살아 있는 하니 (App.cat.sit({ live: true, state })) ───── */
+.hani {
+  overflow: visible;
+}
+.hani .cat-head,
+.hani .cat-ear,
+.hani .cat-pupil {
+  transition: transform 0.35s ease;
+}
+.hani .cat-pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hani .cat-m-open,
+.hani .cat-dots {
+  opacity: 0;
+}
+.hani .cat-dots circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 가만히: 숨쉬고 눈 깜박(cat-blink)하고 꼬리 흔들기 */
+.hani[data-state='idle'] .cat-head {
+  animation: hani-breathe 4.2s ease-in-out infinite;
+}
+@keyframes hani-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* 말할 때: 입이 열렸다 닫히고 머리가 살짝 끄덕 */
+.hani[data-state='talk'] .cat-head {
+  animation: hani-bob 0.62s ease-in-out infinite;
+}
+@keyframes hani-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.2deg);
+  }
+}
+.hani[data-state='talk'] .cat-m-open {
+  animation: hani-mouth 0.74s linear infinite;
+}
+@keyframes hani-mouth {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  38% {
+    opacity: 1;
+  }
+  52%,
+  64% {
+    opacity: 0;
+  }
+  78%,
+  90% {
+    opacity: 1;
+  }
+}
+
+/* 들을 때: 고개를 갸웃, 귀가 쫑긋, 눈동자가 커진다 */
+.hani[data-state='listen'] .cat-head {
+  transform: rotate(-7deg) translateY(2px);
+}
+.hani[data-state='listen'] .cat-ear-l {
+  transform: rotate(-10deg) translateY(-3px);
+}
+.hani[data-state='listen'] .cat-ear-r {
+  transform: rotate(10deg) translateY(-3px);
+}
+.hani[data-state='listen'] .cat-pupil {
+  transform: scale(1.18);
+}
+.hani[data-state='listen'] .cat-tail {
+  animation-duration: 1.4s;
+}
+
+/* 생각할 때: 눈동자가 위로, 머리 위에 점 셋 */
+.hani[data-state='think'] .cat-head {
+  transform: rotate(5deg);
+}
+.hani[data-state='think'] .cat-pupil {
+  transform: translate(4px, -5px);
+}
+.hani[data-state='think'] .cat-dots {
+  opacity: 1;
+}
+.hani[data-state='think'] .cat-dots circle {
+  animation: hani-dot 1.2s ease-in-out infinite;
+}
+.hani[data-state='think'] .cat-dots circle:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.hani[data-state='think'] .cat-dots circle:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes hani-dot {
+  0%,
+  100% {
+    transform: scale(0.55);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ───── 무대 ───── */
+body.talk-mode {
+  overflow: hidden;
+}
+body.talk-mode .site-head,
+body.talk-mode .iv-foot,
+body.talk-mode .to-top {
+  display: none;
+}
+
+.tk {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  justify-content: center;
+  background: #efe6d3;
+  animation: tk-fade 0.4s ease both;
+}
+@keyframes tk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tk-in {
+  position: relative;
+  width: min(100%, 720px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  overflow: hidden;
+}
+@media (min-width: 760px) {
+  .tk-in {
+    box-shadow: 0 0 0 1px var(--line), var(--shadow-2);
+  }
+}
+
+.tk-stage {
+  position: relative;
+  flex: 0 0 52%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 6px 18px rgba(74, 51, 41, 0.14);
+  transition: flex-basis 0.5s ease;
+}
+@media (max-height: 700px) {
+  .tk-stage {
+    flex-basis: 47%;
+  }
+}
+.tk[data-phase='end'] .tk-stage {
+  flex-basis: 30%;
+}
+.tk-bg {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.38s ease;
+  animation: tk-fade 0.6s ease both;
+}
+.tk-bg.is-swap {
+  opacity: 0;
+}
+.tk-bg .sc-art {
+  width: 100%;
+  height: 100%;
+}
+.tk-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(251, 247, 238, 0) 60%, rgba(251, 247, 238, 0.28));
+}
+.tk-hani {
+  position: absolute;
+  left: 50%;
+  bottom: -1%;
+  height: 96%;
+  aspect-ratio: 240 / 306;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 8px rgba(74, 51, 41, 0.16));
+}
+.tk-hani .cat {
+  width: 100%;
+  height: 100%;
+}
+.tk[data-phase='end'] .tk-pbtn,
+.tk[data-phase='end'] .tk-pass {
+  display: none;
+}
+.tk[data-phase='end'] .tk-hani {
+  height: 92%;
+}
+
+.tk-top {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tk-top-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tk-role,
+.tk-pbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.94);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  box-shadow: 0 2px 6px rgba(74, 51, 41, 0.14);
+}
+.tk-pbtn.is-on {
+  background: var(--ink);
+  color: #fff;
+}
+.tk-x {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.94);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-2);
+  box-shadow: 0 2px 6px rgba(74, 51, 41, 0.14);
+}
+.tk-self {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  bottom: 12px;
+  width: 78px;
+  height: 104px;
+  border-radius: 14px;
+  object-fit: cover;
+  transform: scaleX(-1);
+  border: 3px solid #fff;
+  background: #333;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ───── 아래: 말풍선과 단추 ───── */
+.tk-bottom {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 18px 14px;
+  gap: 8px;
+}
+.tk-bubs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.tk-bubs.is-run {
+  justify-content: flex-start;
+}
+.tk-bubs.is-run .tk-title {
+  display: none;
+}
+.tk-title {
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 6vw, 28px);
+  line-height: 1.4;
+  color: var(--ink);
+  animation: tk-pop 0.5s ease both;
+}
+.tk-bub {
+  position: relative;
+  max-width: 94%;
+  border-radius: 20px;
+  line-height: 1.55;
+  animation: tk-pop 0.32s ease both;
+}
+@keyframes tk-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tk-bub.is-new {
+  animation: tk-pop 0.32s ease both;
+}
+.tk-bub.is-hani {
+  align-self: flex-start;
+  padding: 11px 16px;
+  background: #fff;
+  border: 1.5px solid var(--line-2);
+  border-bottom-left-radius: 5px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 5.2vw, 22px);
+  color: var(--ink);
+  max-height: 100%;
+  overflow-y: auto;
+  transition: opacity 0.25s;
+}
+.tk-bub.is-hani.is-dim {
+  opacity: 0.45;
+}
+.tk-bub.is-me {
+  align-self: flex-end;
+  flex: none;
+  padding: 7px 14px;
+  background: var(--blue-soft);
+  border: 1.5px solid #c9dcf8;
+  border-bottom-right-radius: 5px;
+  font-size: 15px;
+  color: var(--blue-deep);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.tk-bub.is-me .wave {
+  color: var(--blue);
+}
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+.wave i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.wave i:nth-child(1) { height: 7px; }
+.wave i:nth-child(2) { height: 14px; }
+.wave i:nth-child(3) { height: 20px; }
+.wave i:nth-child(4) { height: 12px; }
+.wave i:nth-child(5) { height: 6px; }
+
+/* 단추 영역 */
+.tk-ctl {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 98px;
+}
+.tk[data-phase='intro'] .tk-mic,
+.tk[data-phase='intro'] .tk-type,
+.tk[data-phase='run'] .tk-start,
+.tk[data-phase='run'] .tk-mode,
+.tk[data-input='text'] .tk-mic,
+.tk[data-input='voice'] .tk-type {
+  display: none;
+}
+.tk-start {
+  min-height: 62px;
+  min-width: 190px;
+  padding: 0 40px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--coral-deep);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.tk-start:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+.tk-start:disabled {
+  opacity: 0.6;
+}
+.tk-mode {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-3);
+}
+.tk-mode button {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.tk-mode button.is-on {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(74, 51, 41, 0.18);
+}
+
+.tk-mic {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--coral-deep);
+  transition: background 0.25s, box-shadow 0.25s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tk-mic svg {
+  width: 38px;
+  height: 38px;
+}
+.tk-mic .ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 3px solid rgba(232, 96, 76, 0.5);
+  opacity: 0;
+  transform: scale(calc(1 + var(--lv, 0) * 0.5));
+  transition: transform 0.08s linear, opacity 0.25s;
+  pointer-events: none;
+}
+.tk-mic[data-s='listen'] .ring {
+  opacity: 1;
+}
+.tk-mic[data-s='listen']::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(232, 96, 76, 0.35);
+  animation: tk-ping 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes tk-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.tk-mic[data-s='hani'],
+.tk-mic[data-s='think'] {
+  background: #cfc2ab;
+  box-shadow: 0 4px 0 #b6a88f;
+}
+.tk-mic[data-s='think'] svg {
+  opacity: 0.55;
+}
+
+.tk-type {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.tk-text {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  resize: none;
+}
+.tk-text:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+.tk-send {
+  flex: none;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 3px 0 var(--coral-deep);
+}
+
+/* ───── 제시문 ───── */
+.tk-pass {
+  position: absolute;
+  z-index: 6;
+  left: 10px;
+  right: 10px;
+  top: 52px;
+  bottom: 124px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 12px;
+  background: var(--card);
+  border: 1.5px solid var(--line-2);
+  border-radius: 18px;
+  box-shadow: var(--shadow-2);
+  animation: tk-pop 0.25s ease both;
+}
+.tk-passage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 15.5px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.tk-passage p + p {
+  margin-top: 4px;
+}
+.tk-passage .box-gap {
+  display: block;
+  height: 10px;
+}
+.tk-passage-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.tk-passage-title small {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.tk-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.tk-pass-x {
+  flex: none;
+  align-self: flex-end;
+  margin-top: 10px;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* ───── 맺음 ───── */
+.tk-end {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 6px;
+  text-align: center;
+  animation: tk-pop 0.5s ease both;
+}
+.tk-end[hidden] {
+  display: none;
+}
+.tk-keeps {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+.tk-keep {
+  margin: 0;
+}
+.tk-keep blockquote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(23px, 6.6vw, 31px);
+  line-height: 1.45;
+  color: var(--ink);
+  background: linear-gradient(transparent 62%, #ffe5a0 62%);
+  display: inline;
+  padding: 0 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.tk-keeps.is-many .tk-keep blockquote {
+  font-size: clamp(18px, 5vw, 22px);
+}
+.tk-keep figcaption {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.tk-acts,
+.tk-video {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--line-2);
+  box-shadow: 0 3px 0 var(--line-2);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.tk-btn:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.tk-btn.is-main {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--coral-deep);
+}
+.tk-btn.is-go {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--blue-deep);
+}
+.tk-btn.is-on {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+}
+.tk-btn.is-quiet {
+  min-height: 36px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.tk-vid {
+  width: 100%;
+  max-height: 34vh;
+  border-radius: 14px;
+  background: #222;
+}
+.tk-replay-stop {
+  align-self: center;
+  margin-top: auto;
+}
+.tk-bubs.is-replay {
+  justify-content: flex-start;
+}
+
+.tk-more {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  text-align: left;
+}
+.tk-fold {
+  border-top: 1px solid var(--line);
+  padding: 8px 2px;
+  font-size: 14.5px;
+}
+.tk-fold summary {
+  cursor: pointer;
+  color: var(--ink-3);
+  font-size: 14px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.tk-fold-h {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.tk-look p,
+.tk-sample {
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+.tk-look ul {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+.tk-unit {
+  display: block;
+  padding: 6px 0;
+  color: var(--blue-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 키가 작은 화면(휴대폰 가로 등)에서는 하니를 줄이고 단추를 작게 */
+@media (max-height: 520px) {
+  .tk-mic {
+    width: 64px;
+    height: 64px;
+  }
+  .tk-ctl {
+    min-height: 74px;
+  }
+  .tk-start {
+    min-height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk,
+  .tk-bg,
+  .tk-bub,
+  .tk-pass,
+  .tk-end,
+  .tk-title {
+    animation: none !important;
+  }
+  .hani .cat-head,
+  .hani .cat-ear,
+  .hani .cat-pupil {
+    animation: none !important;
+  }
+  /* 움직임을 줄이는 대신 말하는 동안 입을 반쯤 열어 둔다 */
+  .hani[data-state='talk'] .cat-m-open {
+    animation: none !important;
+    opacity: 1;
+  }
+  .hani[data-state='think'] .cat-dots circle {
+    animation: none !important;
+  }
+}

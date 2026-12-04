@@ -1,18 +1,21 @@
-/* 공통 메뉴: 앞 네 곳 + 덜 도드라지게 붙는 네 곳(sub) + 휴대폰용 펼침 메뉴(☰).
-   메뉴를 바꾸려면 아래 LINKS 만 고치면 됩니다. */
+/* 공통 메뉴: 대화 · 내 목소리 · 국어 공책 + 접어 둔 `더 보기`(펼치면 나머지) + 휴대폰용 펼침 메뉴(☰).
+   메뉴를 바꾸려면 아래 LINKS 만 고치면 됩니다(sub: true 는 `더 보기` 안). */
 (function () {
   var App = (window.App = window.App || {});
 
   /* 지금 보는 쪽과 해시 앞부분(routes)이 맞으면 그 메뉴가 켜진다 */
   var LINKS = [
-    { href: 'index.html#/', label: '질문', page: 'index', routes: ['', 'q', 'list', 'pair'] },
-    { href: 'index.html#/mock', label: '모의 면접', page: 'index', routes: ['mock'] },
-    { href: 'index.html#/notes', label: '내 노트', page: 'index', routes: ['notes'] },
+    { href: 'index.html', label: '자리', page: 'index' },
+    { href: 'talk.html#/', label: '대화', page: 'talk', routes: ['', 's', 't', 'q', 'list', 'pair', 'interview', 'work', 'mock'] },
+    { href: 'talk.html#/voice', label: '내 목소리', page: 'talk', routes: ['voice', 'notes'] },
     { href: 'handbook.html', label: '국어 공책', page: 'handbook' },
     { href: 'archive.html', label: '문학 서고', page: 'archive', sub: true },
     { href: 'escape.html', label: '방탈출', page: 'escape', sub: true },
     { href: 'exam.html', label: '수능·LEET', page: 'exam', sub: true },
     { href: 'maru.html', label: '마루', page: 'maru', sub: true },
+    { href: 'shelf.html', label: '학습지', page: 'shelf', sub: true },
+    { href: 'my.html', label: '내 공부방', page: 'my', sub: true },
+    { href: 'print.html', label: '질문 카드', page: 'print', sub: true },
   ];
 
   /* GitHub Pages 는 /handbook.html, Cloudflare Pages 는 /handbook 으로 열린다 */
@@ -31,6 +34,12 @@
       if (l && isOn(l)) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    var subOn = LINKS.some(function (l) {
+      return l.sub && isOn(l);
+    });
+    document.querySelectorAll('.nav-more-btn').forEach(function (b) {
+      b.classList.toggle('is-here', subOn);
+    });
   }
 
   function build() {
@@ -38,13 +47,49 @@
     var nav = head && head.querySelector('.site-nav');
     if (!head || !nav) return;
     nav.innerHTML = '';
-    LINKS.forEach(function (l, i) {
+    LINKS.forEach(function (l) {
+      if (l.sub) return;
       var a = document.createElement('a');
       a.href = l.href;
       a.setAttribute('data-nav', l.href);
       a.textContent = l.label;
-      if (l.sub) a.className = 'is-sub' + (!LINKS[i - 1].sub ? ' is-first' : '');
       nav.appendChild(a);
+    });
+    /* 더 보기: 넓은 화면에서도 하나로 접는다 */
+    var more = document.createElement('div');
+    more.className = 'nav-more';
+    var moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'nav-more-btn';
+    moreBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.textContent = '더 보기';
+    var morePanel = document.createElement('div');
+    morePanel.className = 'nav-more-panel';
+    morePanel.hidden = true;
+    LINKS.forEach(function (l) {
+      if (!l.sub) return;
+      var a = document.createElement('a');
+      a.href = l.href;
+      a.setAttribute('data-nav', l.href);
+      a.textContent = l.label;
+      morePanel.appendChild(a);
+    });
+    more.appendChild(moreBtn);
+    more.appendChild(morePanel);
+    nav.appendChild(more);
+    function setMore(on) {
+      morePanel.hidden = !on;
+      moreBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    moreBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setMore(morePanel.hidden);
+    });
+    document.addEventListener('click', function (e) {
+      if (!more.contains(e.target)) setMore(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMore(false);
     });
 
     /* ☰ 단추와 펼침 메뉴 */
@@ -64,14 +109,24 @@
     var html = '<div class="nav-drawer-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴">';
     html += '<div class="nav-drawer-top"><a class="logo" href="index.html#/"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
     html += '<button type="button" class="nav-close" aria-label="메뉴 닫기">×</button></div><ul>';
-    LINKS.forEach(function (l, i) {
-      html += '<li' + (l.sub ? ' class="is-sub' + (!LINKS[i - 1].sub ? ' is-first' : '') + '"' : '') + '><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
+    LINKS.forEach(function (l) {
+      if (!l.sub) html += '<li><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
     });
-    html += '</ul></div>';
+    html += '<li class="nav-drawer-more"><button type="button" class="nav-drawer-more-btn" aria-expanded="false">더 보기</button><ul hidden>';
+    LINKS.forEach(function (l) {
+      if (l.sub) html += '<li class="is-sub"><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
+    });
+    html += '</ul></li></ul></div>';
     drawer.innerHTML = html;
     document.body.appendChild(drawer);
     mark();
     window.addEventListener('hashchange', mark);
+    var dmBtn = drawer.querySelector('.nav-drawer-more-btn');
+    dmBtn.addEventListener('click', function () {
+      var ul = dmBtn.nextSibling;
+      ul.hidden = !ul.hidden;
+      dmBtn.setAttribute('aria-expanded', ul.hidden ? 'false' : 'true');
+    });
     var cat = drawer.querySelector('.nav-cat');
     if (cat && App.cat) cat.innerHTML = App.cat.head({ mood: 'happy' });
 

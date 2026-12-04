@@ -1,4 +1,4 @@
-/* 내 공부방: 공책 · 면접 · 서고 · 방탈출 · 실전 기록을 한곳에 모은다. 기록 옮기기와 면접 기록 고치기는 index.html#/notes 에서 한다. */
+/* 내 공부방: 공책 · 면접 · 서고 · 방탈출 · 실전 기록을 한곳에 모은다. 기록 옮기기는 talk.html#/voice 에서 한다. */
 (function () {
   var App = window.App;
   var h = App.h;
@@ -9,15 +9,9 @@
   }
   function kv(k) { return App.store.kv(k); }
 
-  /* 면접 연습 기록은 말로 답하기 위젯(oral.js)이 둔다: { 문항 id: { count, last, sec } } */
+  /* 대화를 나눈 기록은 core/memo.js 가 둔다: { 문항 id: { count, last, sec } } */
   function ivLog() {
-    return App.oral ? App.oral.log.all() : {};
-  }
-  function ivNoteCount() {
-    return App.oral ? Object.keys(App.oral.notes.all()).length : 0;
-  }
-  function ivMockCount() {
-    return App.oral ? App.oral.mocks.all().length : 0;
+    return App.memo ? App.memo.log.all() : {};
   }
   /* 문학 서고에서 말해 본 작품(work-<id>)의 이름 */
   function workTitle(id) {
@@ -81,8 +75,6 @@
     var ivIds = Object.keys(iv).sort(function (a, b) { return (iv[b].last || 0) - (iv[a].last || 0); });
     var ivTimes = ivIds.reduce(function (n, id) { return n + (iv[id].count || 0); }, 0);
     var ivAll = (App.interviews || []).length;
-    var ivMocks = { length: ivMockCount() };
-    var ivNotes = ivNoteCount();
 
     /* 인사 */
     var name = App.store.name();
@@ -95,7 +87,7 @@
     root.appendChild(greet);
 
     root.appendChild(h('div', { class: 'my-tiles' },
-      tile(ivAll ? ivIds.length + '/' + ivAll : ivIds.length, '면접 질문 연습', ivTimes ? '모의 면접 ' + ivMocks.length + '번 · 내 답 ' + ivNotes + '개' : '아직 기록 없음', 'tone-ink', 'index.html#/list'),
+      tile(ivAll ? ivIds.length + '/' + ivAll : ivIds.length, '하니와 나눈 대화', ivTimes ? ivTimes + '번 이야기했어요' : '아직 기록 없음', 'tone-ink', 'talk.html#/list'),
       tile(done.length, '공책 단원 완료', '확인 문제 ' + solvedQ + '개 맞힘', 'tone-blue', 'handbook.html'),
       tile(shelf.length, '서재에 담은 작품', '전체 ' + App.lit.works.length + '편 중', 'tone-violet', 'archive.html'),
       tile(cleared.length + '/' + rooms.length, '방탈출 성공', '별 ' + starSum + '/' + rooms.length * 3, 'tone-night', 'escape.html'),
@@ -115,7 +107,7 @@
     } else {
       next.appendChild(h('a', { class: 'my-card', href: 'handbook.html' }, h('span', { class: 'my-card-k' }, '국어 공책'), h('b', { class: 'display' }, '첫 단원 펼치기'), h('small', null, '학년과 학기를 골라요')));
     }
-    next.appendChild(h('a', { class: 'my-card', href: 'index.html#/mock' }, h('span', { class: 'my-card-k' }, '모의 면접'), h('b', { class: 'display' }, ivIds.length ? '세 문항 이어서 보기' : '첫 면접 연습 해 보기'), h('small', null, '꼬리 질문까지')));
+    next.appendChild(h('a', { class: 'my-card', href: 'talk.html#/interview' }, h('span', { class: 'my-card-k' }, '면접'), h('b', { class: 'display' }, ivIds.length ? '하니와 면접 한 번 더' : '첫 면접 해 보기'), h('small', null, '세 질문')));
     var roomNext = rooms.filter(function (r) { return !kv('escapeBest:' + r.id); })[0];
     if (roomNext) next.appendChild(h('a', { class: 'my-card', href: 'escape.html#' + roomNext.id }, h('span', { class: 'my-card-k' }, '다음 방탈출'), h('b', { class: 'display' }, roomNext.title), h('small', null, roomNext.sub)));
     var setNext = sets.filter(function (x) { return !kv('examBest:' + x.id); })[0];
@@ -129,14 +121,14 @@
     ivIds.slice(0, 8).forEach(function (id) {
       var r = iv[id];
       var q = App.interviewById ? App.interviewById(id) : null;
-      il.appendChild(h('a', { class: 'my-room is-done', href: 'index.html#/q/' + id },
+      il.appendChild(h('a', { class: 'my-room is-done', href: 'talk.html#/t/' + id },
         h('b', null, q ? q.title : workTitle(id)),
         h('span', { class: 'my-stars' }, r.count + '번'),
         h('small', null, (q ? (q.type === '나' ? '나를 묻는 질문' : q.type) + ' · ' : '') + (r.last ? dayText(r.last) : ''))));
     });
     root.appendChild(section('면접 연습',
       ivIds.length ? il : h('p', { class: 'my-empty' }, '아직 없어요.'),
-      h('a', { class: 'my-more', href: 'index.html#/notes' }, '내 노트 ' + ivNotes + '개 →')));
+      h('a', { class: 'my-more', href: 'talk.html#/voice' }, '내 목소리 →')));
 
     /* 방탈출 기록 */
     var rl = h('div', { class: 'my-rooms' });
@@ -176,7 +168,7 @@
       h('a', { class: 'my-more', href: 'archive.html' }, '서고 가기 →')));
 
     /* 기록 옮기기는 내 노트에 있다. 거기서 내려받으면 이 화면들의 기록까지 한 파일에 담긴다. */
-    root.appendChild(section('기록 옮기기', h('p', { class: 'my-backup' }, h('a', { class: 'btn', href: 'index.html#/notes' }, '내 노트에서 옮기기'))));
+    root.appendChild(section('기록 옮기기', h('p', { class: 'my-backup' }, h('a', { class: 'btn', href: 'talk.html#/voice' }, '내 목소리에서 옮기기'))));
   }
 
   function loadTitle(semKey, id) {

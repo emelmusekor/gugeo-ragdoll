@@ -301,7 +301,7 @@
 
     dInner.appendChild(head);
     dInner.appendChild(body);
-    dInner.appendChild(h('footer', { class: 'ar-d-foot' }, h('a', { class: 'btn small coral', href: 'index.html#/work/' + id }, '말해 보기'), saveBtn));
+    dInner.appendChild(h('footer', { class: 'ar-d-foot' }, h('a', { class: 'btn small coral', href: 'talk.html#/work/' + id }, '말해 보기'), saveBtn));
     if (!dialog.open) {
       if (dialog.showModal) dialog.showModal();
       else dialog.setAttribute('open', '');

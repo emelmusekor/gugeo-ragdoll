@@ -333,35 +333,24 @@
       railItems.push({ id: 'sec-' + s.id, label: s.title, sid: s.id });
     });
 
-    /* 면접으로 말해 보기 (이 단원에 면접 문항이 있으면) */
-    var oralCtl = null;
+    /* 하니와 말로 주고받기 (이 단원에 면접 문항이 있으면 그 대화로 잇는다) */
     var oralList = App.interviewsOf ? App.interviewsOf(unit.id) : [];
-    if (oralList.length && App.oral) {
-      var oralBox = h('div', { class: 'sv-oral-box' });
-      var oralTabs = h('div', { class: 'sv-oral-tabs' });
-      var showOral = function (k) {
-        if (oralCtl && oralCtl.destroy) oralCtl.destroy();
-        oralBox.innerHTML = '';
-        oralTabs.querySelectorAll('.chip').forEach(function (c, j) {
-          c.classList.toggle('is-on', j === k);
-        });
-        oralCtl = App.oral.mount(oralBox, oralList[k], { compact: true });
-        oralBox.appendChild(h('p', { class: 'sv-oral-more' }, h('a', { href: 'index.html#/q/' + oralList[k].id }, '크게 열기')));
-      };
-      oralList.forEach(function (q, k) {
-        oralTabs.appendChild(h('button', { type: 'button', class: 'chip', onclick: function () { showOral(k); } }, (q.type === '장면' ? '' : q.type + ' · ') + q.title));
-      });
+    if (oralList.length) {
       paper.appendChild(
         h(
           'section',
           { class: 'sv-sec sv-oral', id: 'sec-oral' },
-          h('h2', { class: 'sv-h2' }, h('span', { class: 'sv-num is-oral' }, '말'), h('span', null, '말로 답하기')),
-          oralList.length > 1 ? oralTabs : null,
-          oralBox
+          h('h2', { class: 'sv-h2' }, h('span', { class: 'sv-num is-oral' }, '말'), h('span', null, '하니와 말하기')),
+          h(
+            'div',
+            { class: 'sv-oral-links' },
+            oralList.map(function (q) {
+              return h('a', { class: 'chip', href: 'talk.html#/t/' + q.id }, (q.type === '장면' || q.type === '나' ? '' : q.type + ' · ') + q.title);
+            })
+          )
         )
       );
-      railItems.push({ id: 'sec-oral', label: '말로 답하기' });
-      showOral(0);
+      railItems.push({ id: 'sec-oral', label: '하니와 말하기' });
     }
 
     var wrap = h(
@@ -486,7 +475,6 @@
     state = {
       unit: unit,
       off: function () {
-        if (oralCtl && oralCtl.destroy) oralCtl.destroy();
         paper.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onScroll);
         document.removeEventListener('keydown', onKey);

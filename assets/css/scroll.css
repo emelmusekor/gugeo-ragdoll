@@ -786,17 +786,15 @@ body.is-scroll-open {
   color: #fff;
   font-size: 15px;
 }
-.sv-oral-tabs {
+.sv-oral-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
 }
-.sv-oral-more {
-  margin-top: 10px;
-  text-align: right;
+.sv-oral-links .chip {
+  min-height: 40px;
+  padding: 0 16px;
   font-size: 14px;
-}
-.sv-oral-more a {
-  color: var(--blue-deep);
+  white-space: normal;
+  text-align: center;
 }

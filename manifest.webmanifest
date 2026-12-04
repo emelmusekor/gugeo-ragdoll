@@ -28,16 +28,16 @@
   ],
   "shortcuts": [
     {
-      "name": "질문",
+      "name": "대화",
       "url": "./index.html#/"
     },
     {
-      "name": "모의 면접",
-      "url": "./index.html#/mock"
+      "name": "면접",
+      "url": "./talk.html#/interview"
     },
     {
-      "name": "내 노트",
-      "url": "./index.html#/notes"
+      "name": "내 목소리",
+      "url": "./talk.html#/voice"
     },
     {
       "name": "국어 공책",
