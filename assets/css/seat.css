@@ -441,7 +441,7 @@
   scroll-behavior: smooth;
 }
 .log-in {
-  margin-top: auto;
+  margin: auto 0;
   padding: 24px 0 18px;
 }
 .turn {
@@ -1029,5 +1029,21 @@
   .s-sec {
     margin-top: 11pt;
     padding-top: 8pt;
+  }
+}
+
+/* 넓고 높은 창: 한 판은 높이 640px 안팎의 단으로 화면 가운데에 둔다 */
+@media (min-width: 720px) and (min-height: 700px) {
+  .round {
+    height: 640px;
+    margin: calc((100dvh - 640px) / 2) auto;
+    background: var(--s-surface);
+    border: 1px solid var(--s-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .round .composer,
+  .round .pair-act {
+    background: var(--s-surface);
   }
 }

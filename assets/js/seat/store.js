@@ -8,7 +8,7 @@
   var mem = null;
 
   function blank() {
-    return { cards: [], rounds: [] };
+    return { cards: [], rounds: [], drafts: {} };
   }
   function load() {
     if (mem) return mem;
@@ -20,6 +20,7 @@
     if (!o || typeof o !== 'object') o = blank();
     if (!Array.isArray(o.cards)) o.cards = [];
     if (!Array.isArray(o.rounds)) o.rounds = [];
+    if (!o.drafts || typeof o.drafts !== 'object' || Array.isArray(o.drafts)) o.drafts = {};
     mem = o;
     return mem;
   }
@@ -63,6 +64,9 @@
       var d = load();
       d.cards = d.cards.filter(function (c) { return c.id !== id; });
       d.rounds = d.rounds.filter(function (r) { return r.cardId !== id; });
+      Object.keys(d.drafts).forEach(function (k) {
+        if (k.indexOf(id + ':') === 0) delete d.drafts[k];
+      });
       save();
     },
     /* 이 카드의 판. 오래된 것부터 */
@@ -89,6 +93,20 @@
     saveRound: function (r) {
       save();
       return r;
+    },
+    /* 진행 중인 판(초안): 답할 때마다 저장하고, 끝나거나 그만두면 지운다 */
+    draft: function (key) {
+      return load().drafts[key] || null;
+    },
+    setDraft: function (key, run) {
+      load().drafts[key] = run;
+      save();
+    },
+    clearDraft: function (key) {
+      if (load().drafts[key]) {
+        delete load().drafts[key];
+        save();
+      }
     },
     lastAt: function (cardId) {
       var rs = store.rounds(cardId);

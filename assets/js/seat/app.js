@@ -41,6 +41,13 @@
   function fmtDate(ts) {
     return new Date(ts).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
   }
+  function fmtDateTime(ts) {
+    var d = new Date(ts);
+    var p = function (n) {
+      return (n < 10 ? '0' : '') + n;
+    };
+    return fmtDate(ts) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
   function apiBase() {
     var host = location.hostname;
     if (host === 'korean-hani.pages.dev' || /\.korean-hani\.pages\.dev$/.test(host) || host === 'localhost' || host === '127.0.0.1') return '';
@@ -106,7 +113,9 @@
       var label = (kinds.length > 1 ? S.kinds[k].label + ' ' : '') + C.card.add;
       return h('a', { class: 'sb ghost', href: '#/seat/' + id + '/card/new?kind=' + k }, label);
     });
-    var cards = store.cards(id).sort(function (a, b) {
+    var cards0 = store.cards(id);
+    if (kinds.length === 1 && !cards0.length) return replace('#/seat/' + id + '/card/new?kind=' + kinds[0]);
+    var cards = cards0.sort(function (a, b) {
       return Math.max(store.lastAt(b.id), b.upd || 0) - Math.max(store.lastAt(a.id), a.upd || 0);
     });
     var list = h(
@@ -156,9 +165,10 @@
     var K = S.kinds[card.kind];
     var editing = isNew || query.edit === '1';
     var saveTimer = null;
+    var removed = false;
 
     function persist() {
-      if (!isNew) store.saveCard(card);
+      if (!isNew && !removed) store.saveCard(card);
     }
     function requiredOk() {
       return K.fields.every(function (f) {
@@ -194,7 +204,8 @@
 
     function draw() {
       main.innerHTML = '';
-      main.appendChild(h('a', { class: 'crumb', href: '#/seat/' + id }, S.name));
+      var lone = Object.keys(S.kinds).length === 1 && !store.cards(id).length;
+      main.appendChild(h('a', { class: 'crumb', href: lone ? '#/' : '#/seat/' + id }, S.name));
       main.appendChild(h('h1', { class: 'card-h' }, K.label));
       var fl = h('div', { class: 'fields' });
       K.fields.forEach(function (f) {
@@ -242,7 +253,7 @@
                 'ul',
                 { class: 'prev-list' },
                 rs.map(function (r) {
-                  return h('li', null, h('a', { href: '#/seat/' + id + '/after/' + r.id }, h('span', null, fmtDate(r.at)), h('span', null, r.mode === 'pair' ? C.card.pair : C.card.solo)));
+                  return h('li', null, h('a', { href: '#/seat/' + id + '/after/' + r.id }, h('span', null, fmtDateTime(r.at)), h('span', null, r.mode === 'pair' ? C.card.pair : C.card.solo)));
                 })
               ),
               h('a', { class: 'sb ghost block', href: '#/seat/' + id + '/sheet/' + card.id }, C.after.sheet)
@@ -274,6 +285,8 @@
                 type: 'button',
                 onclick: function () {
                   if (window.confirm((cardName(card) || K.label) + ' · ' + C.card.remove)) {
+                    removed = true;
+                    clearTimeout(saveTimer);
                     store.removeCard(card.id);
                     replace('#/seat/' + id);
                   }
@@ -332,7 +345,11 @@
     if (!S || !card || card.seat !== id) return replace('#/seat/' + id);
     setBody(id);
     var mode = query.mode === 'pair' ? 'pair' : 'solo';
-    var run = E.start({ seat: id, kind: card.kind, card: card, prior: store.rounds(card.id), mode: mode });
+    var key = card.id + ':' + mode;
+    var dr = store.draft(key);
+    var resumed = !!(dr && dr.seat === id && dr.cardId === card.id && dr.mode === mode && !dr.done && dr.cur && dr.turns && dr.turns.length);
+    var run = resumed ? dr : E.start({ seat: id, kind: card.kind, card: card, prior: store.rounds(card.id), mode: mode });
+    if (!resumed) store.clearDraft(key);
     var vote = S.face === 'hani';
     var timers = [];
     var finished = false;
@@ -345,15 +362,29 @@
       return t;
     }
 
+    var committed = null;
+    /* 판을 기록으로 남기고 초안을 지운다 */
+    function commit() {
+      if (!committed) {
+        committed = store.addRound(E.toRound(run));
+        store.clearDraft(key);
+      }
+      return committed;
+    }
     function finish() {
       if (finished) return;
       finished = true;
-      var r = store.addRound(E.toRound(run));
-      replace('#/seat/' + id + '/after/' + r.id);
+      replace('#/seat/' + id + '/after/' + commit().id);
     }
     function quit() {
       if (run.turns.length) finish();
-      else go('#/seat/' + id + '/card/' + card.id);
+      else {
+        store.clearDraft(key);
+        go('#/seat/' + id + '/card/' + card.id);
+      }
+    }
+    function saveDraft() {
+      if (!run.done && run.turns.length) store.setDraft(key, run);
     }
 
     var root = h('div', { class: 'round round-' + mode });
@@ -416,6 +447,11 @@
         dimOlder(blk);
         var delay = 0;
         lines.forEach(function (line, i) {
+          if (opts.instant) {
+            qs.appendChild(h('p', { class: 'q' + (i === lines.length - 1 ? '' : ' pre') }, line));
+            if (i === lines.length - 1 && onReady) onReady(blk, qs);
+            return;
+          }
           var last = i === lines.length - 1;
           var show = function () {
             qs.appendChild(h('p', { class: 'q' + (last ? '' : ' pre') }, line));
@@ -464,10 +500,14 @@
       }
       function after(res) {
         if (res.done) {
+          commit();
           newTurn(run.bye, function () {
             later(finish, reduced ? 600 : 1800);
           });
-        } else present(run.cur);
+        } else {
+          saveDraft();
+          present(run.cur);
+        }
       }
       function submit() {
         var text = ta.value.trim();
@@ -502,8 +542,10 @@
         typed = true;
         syncSend();
       });
+      /* 마우스·키보드 기기: Enter 로 보내고 Shift+Enter 는 줄바꿈. 터치 기기: Enter 는 줄바꿈. 한글 조합 중에는 보내지 않는다 */
       ta.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+        if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+        if (ev.ctrlKey || ev.metaKey || (!coarse && !ev.shiftKey)) {
           ev.preventDefault();
           submit();
         }
@@ -549,6 +591,13 @@
           }
         });
       }
+      if (resumed) {
+        run.turns.forEach(function (t) {
+          var blk = newTurn(t.q, null, { instant: true });
+          var txt = t.a || C.round.forgot;
+          blk.appendChild(h('div', { class: 'a' + (t.a ? '' : ' forgot') }, txt));
+        });
+      }
       present(run.cur);
     }
 
@@ -580,6 +629,7 @@
                 disabled: !E.tagAllowed(run, tag),
                 onclick: function () {
                   E.pairTag(run, tag);
+                  saveDraft();
                   draw();
                 }
               },
@@ -592,10 +642,48 @@
       next.addEventListener('click', function () {
         var res = E.pairNext(run);
         if (res.done) finish();
-        else draw();
+        else {
+          saveDraft();
+          draw();
+        }
       });
       draw();
     }
+  }
+
+  /* 묶음 하나가 Tab 한 번, 그 안은 화살표로. select 가 있으면 화살표로 옮기면서 고른다 */
+  function rove(box, sel, select) {
+    var items = function () {
+      return [].slice.call(box.querySelectorAll(sel));
+    };
+    function setTab(el) {
+      items().forEach(function (x) {
+        x.tabIndex = x === el ? 0 : -1;
+      });
+    }
+    box.addEventListener('focusin', function (ev) {
+      if (ev.target.matches && ev.target.matches(sel)) setTab(ev.target);
+    });
+    box.addEventListener('keydown', function (ev) {
+      var k = ev.key;
+      var it = items();
+      var i = it.indexOf(document.activeElement);
+      if (i < 0) return;
+      var n = null;
+      if (k === 'ArrowRight' || k === 'ArrowDown') n = it[(i + 1) % it.length];
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') n = it[(i - 1 + it.length) % it.length];
+      else if (k === 'Home') n = it[0];
+      else if (k === 'End') n = it[it.length - 1];
+      if (!n) return;
+      ev.preventDefault();
+      setTab(n);
+      n.focus();
+      if (select) select(n);
+    });
+    var first = items().filter(function (x) {
+      return x.getAttribute('aria-checked') === 'true';
+    })[0] || items()[0];
+    if (first) setTab(first);
   }
 
   /* ───────── 끝난 뒤 ───────── */
@@ -626,7 +714,7 @@
       answered.forEach(function (i) {
         var t = turns[i];
         var ws = E.wordsOf(t.a);
-        var box = h('div', { class: 'mk-a' });
+        var box = h('div', { class: 'mk-a', role: 'group', 'aria-label': E.questionOf(t) });
         ws.forEach(function (w, wi) {
           var on = ((r.marks || {})[i] || []).indexOf(wi) >= 0;
           var b = h('button', { class: 'w', type: 'button', 'aria-pressed': on ? 'true' : 'false' }, w);
@@ -647,9 +735,11 @@
             save();
           });
           wordBtns.push(b);
+          b.tabIndex = -1;
           box.appendChild(b);
           box.appendChild(document.createTextNode(' '));
         });
+        rove(box, '.w');
         main.appendChild(h('div', { class: 'mk' }, h('p', { class: 'mk-q' }, E.questionOf(t)), box));
       });
       noneBtn = h('button', { class: 'sb ghost', type: 'button', 'aria-pressed': r.none ? 'true' : 'false' }, C.after.none);
@@ -692,6 +782,9 @@
       });
       pickBtns.push(b);
       picks.appendChild(b);
+    });
+    rove(picks, '.pick', function (n) {
+      if (n.getAttribute('aria-checked') !== 'true') n.click();
     });
     main.appendChild(picks);
 
