@@ -129,3 +129,337 @@
   font-size: 12.5px;
   color: var(--ink-3);
 }
+
+/* ───── 머리 줄 ───── */
+.iv-top-link {
+  text-decoration: none;
+  white-space: nowrap;
+}
+.iv-top-link.is-on {
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.iv-where-right {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--ink-2) !important;
+}
+@media (max-width: 480px) {
+  .iv-top {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .iv-band button {
+    padding: 6px 10px;
+  }
+  .iv-top-link {
+    font-size: 13.5px;
+  }
+}
+
+/* ───── 목록 ───── */
+.iv-mock-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 18px 56px 18px 20px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+.iv-mock-card b {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.iv-mock-card span {
+  font-size: 14.5px;
+  opacity: 0.82;
+}
+.iv-mock-card i {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 22px;
+}
+.iv-group-note {
+  margin-top: -8px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+/* ───── 모의 면접 ───── */
+.iv-mock-intro {
+  display: grid;
+  gap: 14px;
+}
+.iv-mock-intro h1 {
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+.iv-mock-intro ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+  border-top: 1px solid var(--line);
+}
+.iv-mock-intro ol li {
+  counter-increment: n;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.iv-mock-intro ol li::before {
+  content: counter(n);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--violet);
+}
+.iv-mock-intro ol small {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.iv-mock-rules {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.iv-mock-step {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+.iv-mock-step span {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--violet);
+}
+.iv-mock-step a {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+.iv-mock-prep {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  box-shadow: var(--shadow-2);
+}
+.iv-mock-prep b {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.iv-sum {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+.iv-sum-ans {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+/* ───── 면접관 화면 ───── */
+.iv-pair-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+}
+.iv-pair-banner b {
+  margin-right: 6px;
+  color: var(--amber);
+}
+.iv-pair-pass summary {
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  padding: 6px 0;
+}
+.iv-pair-clock {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--coral);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--coral-deep);
+}
+.iv-pair-clock b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.iv-pair-clock.is-live {
+  background: var(--ink);
+  box-shadow: 0 4px 0 #000;
+}
+.iv-pair-clock.is-over {
+  background: var(--coral-deep);
+}
+.iv-pair-follow {
+  display: grid;
+  gap: 6px;
+}
+.iv-pair-follow ol {
+  margin: 0;
+  padding-left: 22px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.iv-pair-follow li + li {
+  margin-top: 6px;
+}
+.iv-pair-tip {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* ───── 공통 머리 줄 아래, 면접 연습 안에서 쓰는 줄 ───── */
+.iv-sub {
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.iv-sub-in {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+.iv-sub-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .iv-sub-in {
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  .iv-sub-title {
+    font-size: 15.5px;
+  }
+}
+
+/* ───── 목록: 한 줄 진도 ───── */
+.iv-stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.iv-stat b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink);
+}
+.iv-stat a {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ───── 내 답변 노트 ───── */
+.iv-notes-tools {
+  font-size: 14.5px;
+  color: var(--ink-3);
+}
+.iv-notes-tools b {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink);
+}
+.iv-note {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.iv-note.is-empty .or-fq-q {
+  color: var(--ink-2);
+}
+.iv-note-saved {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+@media print {
+  .site-head,
+  .iv-sub,
+  .iv-foot,
+  .nav-toggle,
+  .to-top,
+  .iv-notes-tools,
+  .iv-print,
+  .iv-note .iv-mock-step a,
+  .iv-note.is-empty {
+    display: none !important;
+  }
+  .iv-main {
+    max-width: none;
+    padding: 0;
+  }
+  .iv-note {
+    break-inside: avoid;
+  }
+  .iv-note-text {
+    border: 0;
+    padding: 0;
+    resize: none;
+    background: none;
+    field-sizing: content;
+    overflow: visible;
+  }
+}
+@media (max-width: 520px) {
+  .iv-sub-title {
+    display: none;
+  }
+  .iv-sub-in .iv-band {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}

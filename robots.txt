@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://korean-hani.pages.dev/sitemap.xml
