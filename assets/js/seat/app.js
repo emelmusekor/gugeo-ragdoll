@@ -67,7 +67,9 @@
     window.scrollTo(0, 0);
   }
   function topbar() {
-    return h('div', { class: 's-top' }, h('a', { class: 's-logo', href: '#/' }, (App.config && App.config.brand) || '국어하니'));
+    /* 자리 앱의 첫 화면에서는 상표가 새 첫 화면(index.html)으로, 안쪽 화면에서는 자리 첫 화면으로 간다 */
+    var atHome = !location.hash || location.hash === '#' || location.hash === '#/';
+    return h('div', { class: 's-top' }, h('a', { class: 's-logo', href: atHome ? 'index.html' : '#/' }, (App.config && App.config.brand) || '국어하니'));
   }
   function faceSvg(mood) {
     return App.cat.head({ mood: mood || 'smile' });

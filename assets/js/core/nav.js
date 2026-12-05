@@ -5,7 +5,7 @@
 
   /* 지금 보는 쪽과 해시 앞부분(routes)이 맞으면 그 메뉴가 켜진다 */
   var LINKS = [
-    { href: 'index.html', label: '자리', page: 'index' },
+    { href: 'seat.html', label: '자리', page: 'seat' },
     { href: 'talk.html#/', label: '대화', page: 'talk', routes: ['', 's', 't', 'q', 'list', 'pair', 'interview', 'work', 'mock'] },
     { href: 'talk.html#/voice', label: '내 목소리', page: 'talk', routes: ['voice', 'notes'] },
     { href: 'handbook.html', label: '국어 공책', page: 'handbook' },
