@@ -323,6 +323,38 @@
 .ww-zone {
   margin-top: 6px;
 }
+/* 손짓 단추(마흔일곱째): 방금 답을 옅은 따옴표로, 그 아래 작은 단추 셋 */
+.ww-moves {
+  margin: 18px 0 0;
+}
+.ww-mvq {
+  margin: 0 0 4px;
+  font-size: var(--fs-2);
+  color: var(--ak-ink3, #6b6258);
+  overflow-wrap: anywhere;
+}
+.ww-mvrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.ww-mv {
+  font-family: var(--ww-sans);
+  font-size: var(--fs-2);
+  min-height: 44px;
+  padding: 0 2px;
+  line-height: 1.2;
+  color: var(--ak-ink, #221e1b);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ak-line, #d9cfbd);
+  cursor: pointer;
+}
+.ww-mv:hover {
+  text-decoration-color: var(--ak-ink, #221e1b);
+}
 .ww-pick {
   margin: 18px 0 8px;
   font-size: var(--fs-2);

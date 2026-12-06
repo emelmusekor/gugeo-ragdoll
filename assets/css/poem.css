@@ -1,0 +1,297 @@
+/* 국어하니 · 눌러서 읽는 시. 글자 크기·굵기·색은 ask.css 맨 위의 값만 쓴다(붉은빛은 쓰지 않는다). */
+.ak-poemopen {
+  margin: 0 0 20px;
+}
+.ak-poemlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--ak-ink);
+  border-radius: 2px;
+  font-size: var(--fs-3);
+  font-weight: var(--fw-m);
+  color: var(--ak-ink);
+  text-decoration: none;
+  background: var(--ak-leaf);
+}
+.ak-poemlink:hover {
+  background: var(--ak-ink);
+  color: var(--ak-leaf);
+}
+
+.pm-shell {
+  padding-bottom: 64px;
+}
+.pm-top {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--fs-2);
+}
+.pm-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ak-ink2);
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ak-line);
+}
+.pm-title {
+  font-family: var(--ak-serif);
+  font-size: var(--fs-5);
+  font-weight: var(--fw-b);
+  margin: 0;
+  line-height: 1.3;
+}
+.pm-by {
+  margin: 0 0 8px;
+  font-size: var(--fs-2);
+  color: var(--ak-ink3);
+}
+
+/* 시 전문: 칸이 길면 칸 안에서 스크롤 */
+.pm-poem {
+  max-height: min(37vh, 19em);
+  overflow-y: auto;
+  padding: 8px 12px;
+  margin: 0 0 14px;
+  background: var(--ak-leaf);
+  border-left: 2px solid var(--ak-line);
+  font-family: var(--ak-serif);
+  font-size: var(--fs-3);
+  line-height: 1.65;
+  position: relative;
+}
+.pm-ps + .pm-ps {
+  margin-top: 6px;
+}
+.pm-ps {
+  color: var(--ak-ink3);
+  opacity: 0.55;
+}
+.pm-ps.on {
+  color: var(--ak-ink);
+  opacity: 1;
+  font-weight: var(--fw-m);
+}
+.pm-line {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.pm-line:disabled {
+  color: inherit;
+}
+.pm-line:not(:disabled) {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px dotted var(--ak-line);
+}
+.pm-line:not(:disabled):hover {
+  background: var(--ak-paper);
+}
+.pm-line.picked {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* 물음과 읽기 */
+.pm-main {
+  margin-top: 4px;
+}
+.pm-q {
+  font-family: var(--ak-serif);
+  font-size: var(--fs-5);
+  font-weight: var(--fw-b);
+  line-height: 1.45;
+  margin: 8px 0 12px;
+}
+.pm-q:focus,
+.pm-dt:focus {
+  outline: none;
+}
+.pm-opts {
+  display: grid;
+  gap: 8px;
+}
+.pm-opt {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  text-align: left;
+  font-family: var(--ak-sans);
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--ak-ink);
+  background: var(--ak-leaf);
+  border: 1px solid var(--ak-ink);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.pm-opt:hover {
+  background: var(--ak-paper);
+}
+.pm-opt.cur {
+  background: var(--ak-ink);
+  color: var(--ak-leaf);
+}
+.pm-other {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 2px;
+  font-family: var(--ak-sans);
+  font-size: var(--fs-2);
+  color: var(--ak-ink2);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ak-line);
+  cursor: pointer;
+}
+.pm-other:hover {
+  color: var(--ak-ink);
+  text-decoration-color: var(--ak-ink);
+}
+.pm-got {
+  margin: 0 0 6px;
+  font-size: var(--fs-2);
+  color: var(--ak-ink3);
+}
+.pm-pl {
+  margin: 0;
+  font-size: var(--fs-3);
+  color: var(--ak-ink);
+}
+.pm-ow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 6px;
+}
+.pm-ta {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  font-family: var(--ak-sans);
+  font-size: var(--fs-3);
+  line-height: 1.6;
+  color: var(--ak-ink);
+  background: var(--ak-leaf);
+  border: 1px solid var(--ak-ink2);
+  border-radius: 2px;
+  resize: vertical;
+}
+.pm-ta.pm-ed {
+  width: 100%;
+}
+.pm-put {
+  flex: 0 0 auto;
+}
+
+/* 지나온 물음 */
+.pm-past {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--ak-line);
+}
+.pm-past-b {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  text-align: left;
+  font-family: var(--ak-sans);
+  font-size: var(--fs-1);
+  line-height: 1.5;
+  color: var(--ak-ink3);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pm-past-b:hover .pm-past-q {
+  text-decoration: underline;
+}
+.pm-past-a {
+  color: var(--ak-ink2);
+}
+
+/* 끝의 글 */
+.pm-dt {
+  font-family: var(--ak-serif);
+  font-size: var(--fs-5);
+  font-weight: var(--fw-b);
+  margin: 8px 0 10px;
+}
+.pm-essay {
+  margin: 0 0 14px;
+  font-family: var(--ak-serif);
+  font-size: var(--fs-3);
+  line-height: 1.95;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pm-acts .ak-btn {
+  min-height: 44px;
+}
+.pm-isdone .pm-poem {
+  max-height: none;
+}
+
+/* 인쇄: 시 전문 + 내 글, 한 쪽, 단추 없음 */
+@media print {
+  .pm-top,
+  .pm-past,
+  .pm-acts,
+  .pm-ta,
+  .pm-q {
+    display: none !important;
+  }
+  .pm-shell {
+    width: 100%;
+    padding: 0;
+  }
+  .pm-poem {
+    max-height: none;
+    overflow: visible;
+    background: none;
+    border-left: 0;
+    padding: 0;
+  }
+  .pm-ps {
+    opacity: 1;
+    color: #000;
+    font-weight: var(--fw-r);
+  }
+  .pm-line {
+    min-height: 0;
+    border: 0 !important;
+  }
+  .pm-essay {
+    font-size: var(--fs-3);
+    line-height: 1.8;
+  }
+}

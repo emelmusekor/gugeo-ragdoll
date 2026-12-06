@@ -1046,6 +1046,13 @@
     var w = mine || S.add(entry.if, { lit: entry.id, work: work });
     go('#/w/' + w.id);
   }
+  /* 이 작품의 "만약에" 짓기로(눌러서 읽는 시 끝에서 쓴다): 짓다 만 세상이 있으면 그리로, 없으면 첫 한 줄로 새로 연다. 작품 세상이 없는 작품이면 아무것도 안 한다 */
+  W.startWork = function (workId) {
+    var g = (W.lit || []).filter(function (x) { return x.work === workId; })[0];
+    if (!g || !g.ifs.length) return false;
+    startLit(g.work, g.ifs[0]);
+    return true;
+  };
   /* 작품 목록 화면에서 작품 묶음 끝에 붙는 한 줄 둘 */
   W.litSlot = function (workId) {
     var g = (W.lit || []).filter(function (x) { return x.work === workId; })[0];
@@ -1568,6 +1575,20 @@
       var d = draftGet(w.id);
       return !!(d && d.n === w.items.length && (d.a || d.a2));
     }
+    /* 마흔일곱째: 줄기가 끝나 카드 셋이 깔릴 때 그 위에, 방금 답을 옅은 따옴표로 한 줄 두고 손짓 단추 셋. 누르면 그 손짓의 물음이 이어 묻기처럼 크게 뜬다 */
+    function movesNode() {
+      var mv = E.moves(w);
+      if (!mv) return null;
+      var q = quote(mv.last.why || mv.last.a, 40);
+      return h(
+        'div',
+        { class: 'ww-moves' },
+        h('p', { class: 'ww-mvq' }, q),
+        h('div', { class: 'ww-mvrow' }, mv.cards.map(function (c) {
+          return h('button', { class: 'ww-mv', type: 'button', dataset: { id: c.id }, onclick: function () { choose(c); } }, c.label);
+        }))
+      );
+    }
     function paintCards(o) {
       o = o || {};
       persistShown();
@@ -1576,6 +1597,8 @@
       cur = null;
       var lead = shown[0] && (shown[0].bite || shown[0].teacher) ? shown[0] : null;
       if (!lead) {
+        var mvn = shown.length ? movesNode() : null;
+        if (mvn) zone.appendChild(mvn);
         if (shown.length) {
           zone.appendChild(h('p', { class: 'ww-pick' }, E.answered(w) > 0 && C.play.pickNext ? C.play.pickNext : C.play.pick));
           zone.appendChild(h('div', { class: 'ww-cards' }, shown.map(function (c, i) { return cardBtn(c, i); })));

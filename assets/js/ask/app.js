@@ -3,7 +3,8 @@
    #/ask/<seatId>              면접
    #/rec                       지난 기록 목록
    #/rec/<recId>               기록
-   #/read/<workId>[?at=<pid>]  작품 읽기 */
+   #/read/<workId>[?at=<pid>]  작품 읽기
+   #/poem/<workId>             눌러서 읽는 시(poem/app.js) */
 (function () {
   var App = window.App;
   var A = App.ask;
@@ -1039,6 +1040,7 @@
         pick ? h('div', { class: 'ak-pickbar' }, h('div', { class: 'ak-q' }, pTurn.q), h('p', null, C.read.picking)) : null,
         h('h1', null, w.t),
         h('p', { class: 'by' }, w.a),
+        App.poem && App.poem.reads && App.poem.reads[w.id] ? h('p', { class: 'ak-poemopen' }, h('a', { class: 'ak-poemlink', href: '#/poem/' + w.id }, App.poem.copy.open)) : null,
         body,
         h('p', { class: 'ak-src' }, w.src)
       ),
@@ -1062,7 +1064,9 @@
     var parts = path.split('/').filter(Boolean).map(decodeURIComponent);
     /* 만약에 놀이(App.world)가 있으면 먼저 본다. 첫 화면('#/')과 '#/w/…' 는 그쪽 것이고, 작품 목록은 '#/works' 다 */
     if (App.world && App.world.leave) App.world.leave();
+    if (App.poem && App.poem.leave) App.poem.leave();
     if (App.world && App.world.route && App.world.route(parts, query)) return;
+    if (App.poem && App.poem.route && App.poem.route(parts, query)) return;
     if (parts[0] === 'works') return home();
     if (parts[0] === 'ask' && parts[1]) return room(parts[1], query);
     if (parts[0] === 'rec') return parts[1] ? recPage(parts[1]) : recList();

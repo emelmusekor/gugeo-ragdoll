@@ -565,6 +565,37 @@
     }
     return '';
   }
+  /* 손짓(W.moves): 줄기가 끝나 카드 셋이 깔릴 때 방금 답 아래 작게 놓는 이어 묻기 단추. 앱은 답을 읽지 않고 가리키기만 한다.
+     조건(모두): 작품 세상이 아니다, 방금 물건이 구멍·받아 주는 물음의 답·선생님/옆 사람 물음의 답이 아니다, 답 글이 빈칸 빼고 여덟 자 이상,
+     줄기 깊이가 STEM_MAX 미만, 이 줄기에서 손짓으로 답한 것이 둘 미만. 다섯 가운데 이 줄기에서 쓴 것은 빼고,
+     세상 id 와 방금 물건 번호로 정해지는 차례로 셋(새로 고쳐도 같은 셋). 돌려주는 것은 { last, cards }(없으면 null). cards 는 biteOf 꼴(from: 'move') */
+  var MOVE_MIN = 8;
+  var MOVE_MAX = 2;
+  var MOVE_SHOW = 3;
+  function moves(world) {
+    var list = W.moves || [];
+    var its = items(world);
+    var last = its[its.length - 1];
+    if (!list.length || !world || world.lit || !last || !last.id || last.hole || !last.a) return null;
+    if (last.by === 'teacher' || last.by === 'side' || isRescueItem(last)) return null;
+    if (chars(textOf(last)).filter(function (c) { return !/\s/.test(c); }).length < MOVE_MIN) return null;
+    if (depthOf(world, last) >= STEM_MAX) return null;
+    var chain = chainOf(world, last);
+    var isMove = function (it) { return /^mv-/.test(it.card || ''); };
+    if (chain.filter(isMove).length >= MOVE_MAX) return null;
+    var rest = list.filter(function (m) { return !chain.some(function (it) { return it.card === m.id; }); });
+    if (!rest.length) return null;
+    var start = hash(String(world.id || '') + ':' + (its.length - 1)) % rest.length;
+    var cards = [];
+    for (var k = 0; k < rest.length && cards.length < MOVE_SHOW; k++) {
+      var m = rest[(start + k) % rest.length];
+      var o = biteOf(m, last, 'move');
+      o.label = m.label;
+      cards.push(o);
+    }
+    return { last: last, cards: cards };
+  }
+
   /* 방금 한 답을 물고 늘어지는 물음(없으면 null). 차례:
      1) 방금 답의 카드에 then 이 있으면 그것(셋째 걸음까지 똑같이)
      2) 서버가 그 답을 물고 지은 물음(ai, forId 가 방금 답)
@@ -594,8 +625,7 @@
     if (!(world && world.lit)) {
       var hk = hookCard(world, used, counts, chain);
       if (hk) return biteOf(hk, last, 'hook');
-      var nx = nextCard(world, used, chain);
-      if (nx) return biteOf(nx, last, 'next');
+      /* 마흔일곱째: 손짓 단추로 바꿈. W.next 로 저절로 물음을 내던 걸음은 껐다(nextCard 와 목록은 남겨 둔다). 줄기가 끝나면 moves() 가 고른 손짓이 단추로 뜬다 */
       var he = hookEarlier(world, used, chain);
       if (he) {
         var bo = biteOf(he.card, last, 'hook');
@@ -1851,6 +1881,9 @@
     answered: answered,
     tiersFor: tiersFor,
     deal: deal,
+    moves: moves,
+    MOVE_MIN: MOVE_MIN,
+    MOVE_MAX: MOVE_MAX,
     pickPair: pickPair,
     pieceOk: pieceOk,
     laid: laid,
