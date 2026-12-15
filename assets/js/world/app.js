@@ -1,8 +1,8 @@
 /* 국어하니 · "만약에" 놀이 화면. 화면 글은 lines.js(App.world.copy)에서만 온다.
-   #/                 첫 화면
+   #/world            만약에 첫 화면(예전 #/ 였다. 지금 #/ 는 묻기 첫 화면)
    #/w/<id>           짓는 화면
    #/w/<id>/page      세상 화면
-   ask 의 길잡이가 App.world.leave() 와 App.world.route(parts, query) 를 먼저 부른다. */
+   ask 의 길잡이가 world.css 를 읽은 뒤 App.world.route(parts, query) 를 부른다. */
 (function () {
   var App = window.App;
   var W = App.world;
@@ -17,16 +17,10 @@
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var micDead = false; // 시작하다 실패하거나 권한이 막히면 그 화면이 열려 있는 동안 말로 하기 단추를 감춘다
 
-  /* 옛 화면으로 가는 작은 줄(ask 첫 화면 맨 아래에 있던 것과 같은 이름) */
-  var OLD = [
-    { href: 'seat.html', label: '자리' },
-    { href: 'handbook.html', label: '국어 공책' },
-    { href: 'archive.html', label: '문학 서고' },
-    { href: 'escape.html', label: '방탈출' },
-    { href: 'exam.html', label: '수능 지문' },
-    { href: 'maru.html', label: '낱말 놀이' },
-    { href: 'talk.html', label: '하니와 말하기' }
-  ];
+  /* 옛 화면으로 가는 작은 줄: 서고 목록은 core/nav.js 한 곳에서 온다(만약에 자신은 뺀다) */
+  function oldLinks() {
+    return ((App.nav && App.nav.shelf) || []).filter(function (l) { return !/#\/world$/.test(l.href); });
+  }
   /* 벽에서 두 칸을 차지하는 물건 */
   /* 짧은 글을 크게 보이는 물건: 답이 서른 자를 넘으면 그 물건 안에서 글 단계를 하나 낮추고 왼쪽 정렬한다(클래스 ww-lg) */
   var BIGTEXT = { nametag: 1, price: 1, cover: 1, calendar: 1, sign: 1, ad: 1 };
@@ -91,7 +85,7 @@
     document.title = '국어하니' + (t ? ' · ' + t : '');
   }
   function brand() {
-    return h('a', { class: 'ww-brand', href: '#/' }, (App.config && App.config.brand) || '국어하니');
+    return h('a', { class: 'ww-brand', href: '#/world' }, (App.config && App.config.brand) || '국어하니');
   }
   function later(fn, ms) {
     var t = setTimeout(fn, ms);
@@ -1149,7 +1143,7 @@
         h(
           'span',
           { class: 'ww-olds' },
-          OLD.map(function (l) {
+          oldLinks().map(function (l) {
             return h('a', { class: 'ak-link', href: l.href }, l.label);
           })
         )
@@ -2041,7 +2035,7 @@
           return;
         }
         S.remove(w.id);
-        go('#/');
+        go('#/world');
       }
     }, C.page.del);
 
@@ -2089,7 +2083,7 @@
         empty ? null : toggle,
         empty ? null : toggleText,
         h('a', { class: 'ww-btn line', href: '#/w/' + w.id }, C.page.more),
-        h('a', { class: 'ww-btn line', href: '#/' }, C.page.again),
+        h('a', { class: 'ww-btn line', href: '#/world' }, C.page.again),
         del
       )
     ].forEach(function (n) { if (n) shell.appendChild(n); });
@@ -2184,7 +2178,7 @@
 
   /* ───────── 길잡이 ───────── */
   function route(parts) {
-    if (!parts.length) {
+    if (parts[0] === 'world') {
       leave();
       home();
       return true;
@@ -2193,7 +2187,7 @@
       leave();
       var w = S.get(parts[1]);
       if (!w) {
-        location.replace('#/');
+        location.replace('#/world');
         return true;
       }
       if (parts[2] === 'page') page(w);

@@ -135,6 +135,11 @@
     return null;
   }
   A.seatInfo = findSeat;
+  /* 그 자리가 알 수 있는 대목의 id, 작품 차례대로(앞뒤·다른 대목 단추가 쓴다) */
+  A.visible = function (seatId) {
+    var i = findSeat(seatId);
+    return i ? visibleOf(i.work, i.seat).map(function (p) { return p.id; }) : [];
+  };
 
   var blankLen = 0;
   function blankFor(work, seat, nq) {

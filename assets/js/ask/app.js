@@ -1,10 +1,12 @@
 /* 국어하니 · 앉혀 놓고 묻기 화면과 해시 라우터. 화면 글은 copy.js(A.copy)에서만 온다.
-   #/                          첫 화면
+   #/  (#/works)                첫 화면: 책등 → 인물
+   #/shelf                     서고(옛 화면 목록)
+   #/world                     만약에 놀이 첫 화면(#/w/<id> 는 그 세상). world.css 는 이때 불러온다
    #/ask/<seatId>              면접
    #/rec                       지난 기록 목록
    #/rec/<recId>               기록
    #/read/<workId>[?at=<pid>]  작품 읽기
-   #/poem/<workId>             눌러서 읽는 시(poem/app.js) */
+   #/poem/<workId>             눌러서 읽는 시(poem/app.js). poem.css 는 이때 불러온다 */
 (function () {
   var App = window.App;
   var A = App.ask;
@@ -18,24 +20,13 @@
     return id ? A.rubyP(id, a.text) : a && a.text;
   }
 
-  /* 첫 화면의 작품 차례. 여기 없는 작품은 뒤에 붙고, 없는 id 는 건너뛴다 */
-  A.order = ['eomma', 'mannyeon', 'hyangsu', 'dongbaek', 'jindallae', 'bombom', 'cheongpodo', 'unsu', 'byeol', 'nim', 'jahwasang', 'seosi'];
+  /* 첫 화면의 책등 차례(소설 넷, 시 여덟). 여기 없는 작품은 뒤에 붙고, 없는 id 는 건너뛴다 */
+  A.order = ['unsu', 'mannyeon', 'dongbaek', 'bombom', 'seosi', 'jindallae', 'byeol', 'jahwasang', 'nim', 'cheongpodo', 'eomma', 'hyangsu'];
 
   var cleanups = [];
   var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  /* 옛 화면으로 가는 작은 줄. 이름은 예전 첫 화면에 있던 그대로 */
-  var OLD = [
-    { href: 'seat.html', label: '자리' },
-    { href: 'handbook.html', label: '국어 공책' },
-    { href: 'archive.html', label: '문학 서고' },
-    { href: 'escape.html', label: '방탈출' },
-    { href: 'exam.html', label: '수능 지문' },
-    { href: 'maru.html', label: '낱말 놀이' },
-    { href: 'talk.html', label: '하니와 말하기' }
-  ];
 
   /* ───────── 바닥 ───────── */
   function onLeave(fn) {
@@ -62,19 +53,6 @@
   function fmtTime(ts) {
     return new Date(ts).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
   }
-  /* 기기에서 문장을 한 번이라도 붙들어 봤는지 */
-  function seenHold() {
-    try {
-      return !!localStorage.getItem('hani.v1.askSeen');
-    } catch (e) {
-      return false;
-    }
-  }
-  function markHold() {
-    try {
-      localStorage.setItem('hani.v1.askSeen', '1');
-    } catch (e) {}
-  }
   function mount(node, keepScroll) {
     app.innerHTML = '';
     app.appendChild(node);
@@ -83,8 +61,32 @@
   function setTitle(t) {
     document.title = '국어하니' + (t ? ' · ' + t : '');
   }
-  function brand() {
-    return h('a', { class: 'ak-brand', href: '#/' }, (App.config && App.config.brand) || '국어하니');
+  /* 첫 화면·서고·기록 위의 한 줄: 국어하니(첫 화면) · 내 기록 · 서고 */
+  function siteHead() {
+    return h(
+      'header',
+      { class: 'ak-site' },
+      h('a', { class: 'ak-brand', href: '#/' }, (App.config && App.config.brand) || '국어하니'),
+      h('nav', { class: 'ak-menu' }, h('a', { href: '#/rec' }, C.home.mine), h('a', { href: '#/shelf' }, C.home.more))
+    );
+  }
+  function page(cls, kids) {
+    return h('div', null, siteHead(), h('div', { class: 'ak-shell ' + cls }, kids));
+  }
+  /* 만약에·시 화면의 CSS 는 그 화면으로 갈 때만 읽는다 */
+  var cssLoaded = {};
+  function loadCss(name) {
+    if (!cssLoaded[name]) {
+      cssLoaded[name] = new Promise(function (resolve) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'assets/css/' + name;
+        l.onload = l.onerror = function () { resolve(); };
+        document.head.appendChild(l);
+        setTimeout(resolve, 4000);
+      });
+    }
+    return cssLoaded[name];
   }
   function workOf(id) {
     return A.works.filter(function (w) { return w.id === id; })[0] || null;
@@ -100,6 +102,62 @@
     return (work.blanks || []).filter(function (b) { return b.id === id; })[0] || null;
   }
 
+  /* ───────── 대목(지면) ───────── */
+  /* 낱말 끝의 조사를 떼어 낱말만 칠한다 */
+  var JOSA = ['으로', '에게', '까지', '부터', '처럼', '보다', '에서', '이다', '을', '를', '이', '가', '은', '는', '도', '의', '에', '와', '과', '로', '만', '야', '요', '며', '고'];
+  function splitWord(t) {
+    var m = t.match(/^([^가-힣]*)([가-힣]+)([^가-힣]*)$/);
+    if (!m) return [t, '', ''];
+    var core = m[2];
+    var tail = '';
+    /* 조사가 겹쳐 붙은 말(에게는, 에서도)은 낱말만 남을 때까지 뗀다 */
+    for (var again = true; again; ) {
+      again = false;
+      for (var i = 0; i < JOSA.length; i++) {
+        var j = JOSA[i];
+        if (core.length - j.length >= (j.length > 1 ? 1 : 2) && core.slice(-j.length) === j) {
+          tail = j + tail;
+          core = core.slice(0, -j.length);
+          again = true;
+          break;
+        }
+      }
+    }
+    return [m[1], core, tail + m[3]];
+  }
+  /* 한 문단을 낱말로 나눠 누를 수 있게 한다. 누르면 hold({key, pid, text: 낱말}) */
+  function wordsOf(work, par, pid, pi, hold) {
+    var frag = document.createDocumentFragment();
+    var wi = 0;
+    par.split(/(\s+)/).forEach(function (tok) {
+      if (!tok) return;
+      if (/^\s+$/.test(tok)) {
+        frag.appendChild(document.createTextNode(tok));
+        return;
+      }
+      var sp = splitWord(tok);
+      if (!sp[1]) {
+        frag.appendChild(A.ruby(work, tok));
+        return;
+      }
+      if (sp[0]) frag.appendChild(A.ruby(work, sp[0]));
+      var key = pid + ':' + pi + ':' + wi++;
+      var w = h('span', { class: 'ak-w', role: 'button', tabindex: '0', 'aria-pressed': 'false', dataset: { key: key } }, h('b', null, A.ruby(work, sp[1])));
+      var fire = function () {
+        hold({ key: key, pid: pid || null, text: sp[1] });
+      };
+      w.addEventListener('click', fire);
+      w.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          fire();
+        }
+      });
+      frag.appendChild(w);
+      if (sp[2]) frag.appendChild(A.ruby(work, sp[2]));
+    });
+    return frag;
+  }
   /* 문장 나누기: 마침표·물음표·느낌표와 그 뒤의 닫는 따옴표·꺾쇠 뒤. 운문은 한 행이 한 문장 */
   function sentences(par, verse) {
     if (verse) return [par];
@@ -108,38 +166,15 @@
     return m;
   }
 
-  /* ───────── 대목(지면) ───────── */
-  /* ctx: { work, onHold(held)|null, getHeld() }. 붙들 수 있는 문장은 누르면 붙든다 */
-  function textBlock(work, pid, paras, hold, o) {
-    o = o || {};
+  /* hold 가 있으면 낱말을 누를 수 있다 */
+  function textBlock(work, pid, paras, hold) {
     var verse = work.kind === 'verse';
     var box = h('div', { class: 'ak-text' + (verse ? ' verse' : '') });
-    var kids = [];
     paras.forEach(function (par, pi) {
       var p = h('p', null);
-      sentences(par, verse).forEach(function (sent, si) {
-        var key = (pid || o.keyPrefix || 'n') + ':' + pi + ':' + si;
-        if (!hold) {
-          p.appendChild(A.ruby(work, sent));
-          return;
-        }
-        var s = h('span', { class: 'ak-s', role: 'button', tabindex: '0', title: C.room.hold, 'aria-pressed': 'false', dataset: { key: key } }, A.ruby(work, sent));
-        var fire = function () {
-          hold({ key: key, pid: pid || null, text: sent.trim() });
-        };
-        s.addEventListener('click', fire);
-        s.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            fire();
-          }
-        });
-        p.appendChild(s);
-      });
-      kids.push(p);
+      p.appendChild(hold ? wordsOf(work, par, pid, pi, hold) : A.ruby(work, par));
       box.appendChild(p);
     });
-    box.kids = kids;
     return box;
   }
 
@@ -147,63 +182,9 @@
     o = o || {};
     var hit = passage(pid);
     if (!hit) return h('div');
-    var work = hit.work;
-    var p = hit.p;
-    var el = h('figure', { class: 'ak-leaf' + (o.join ? ' join' : '') });
-    el.appendChild(h('figcaption', { class: 'ak-where' }, p.where, o.tag ? h('span', { class: 'ak-picked' }, o.tag) : null));
-    var tools = h('div', { class: 'ak-tools' });
-    var n = p.paras.length;
-    var tb;
-    if (o.fold) {
-      /* 접힌 꼴: 방금 그 문단의 첫 문장만. 누르면 대목 전체 */
-      var par0 = p.paras[o.pi > 0 && o.pi < n ? o.pi : 0] || p.paras[0] || '';
-      var first = (sentences(par0, work.kind === 'verse')[0] || par0).trim();
-      tb = textBlock(work, pid, [first], o.hold, { keyPrefix: pid + '~' });
-      el.appendChild(tb);
-      var unfold = h(
-        'button',
-        {
-          class: 'ak-btn',
-          type: 'button',
-          onclick: function () {
-            var full = textBlock(work, pid, p.paras, o.hold, {});
-            el.replaceChild(full, tb);
-            tb = full;
-            unfold.remove();
-          }
-        },
-        C.room.more
-      );
-      tools.appendChild(unfold);
-      if (!o.noLink) tools.appendChild(h('a', { class: 'ak-link', href: '#/read/' + work.id + '?at=' + pid }, C.room.inBook));
-      el.appendChild(tools);
-      return el;
-    }
-    tb = textBlock(work, pid, p.paras, o.hold, {});
-    el.appendChild(tb);
-    /* 대목 전체가 600자 이하이거나, 물음과 맞닿은 문단을 고를 근거가 없으면(pi < 0) 접지 않는다 */
-    if (n >= 4 && p.paras.join('').length > 600 && o.pi != null && o.pi >= 0) {
-      var lo = Math.max(0, o.pi - 1);
-      var hi = Math.min(n - 1, o.pi + 1);
-      tb.kids.forEach(function (k, i) {
-        if (i < lo || i > hi) k.hidden = true;
-      });
-      var more = h(
-        'button',
-        {
-          class: 'ak-btn',
-          type: 'button',
-          onclick: function () {
-            tb.kids.forEach(function (k) { k.hidden = false; });
-            more.remove();
-          }
-        },
-        C.room.more
-      );
-      tools.appendChild(more);
-    }
-    if (!o.noLink) tools.appendChild(h('a', { class: 'ak-link', href: '#/read/' + work.id + '?at=' + pid }, C.room.inBook));
-    el.appendChild(tools);
+    var el = h('figure', { class: 'ak-leaf' });
+    el.appendChild(h('figcaption', { class: 'ak-where' }, hit.p.where, o.tag ? h('span', { class: 'ak-picked' }, o.tag) : null));
+    el.appendChild(textBlock(hit.work, pid, hit.p.paras, o.hold));
     return el;
   }
 
@@ -221,55 +202,63 @@
   }
   function home() {
     setTitle('');
-    var works = orderedWorks().map(function (w) {
-      var sec = h(
-        'section',
-        { class: 'ak-work' },
-        h(
-          'div',
-          { class: 'ak-work-head' },
-          h('h2', null, w.t),
-          h('span', { class: 'by' }, w.a),
-          h('a', { class: 'ak-link', href: '#/read/' + w.id }, C.home.read)
-        ),
-        h(
-          'div',
-          { class: 'ak-seats' },
-          /* 해설지 자리는 사람들 뒤, 맨 끝에 */
-          w.seats.filter(function (s) { return !s.notes; }).concat(w.seats.filter(function (s) { return s.notes; })).map(function (s) {
-            return h(
-              'a',
-              { class: 'ak-seat' + (s.notes ? ' note' : ''), href: '#/ask/' + s.id },
-              h('span', { class: 'nm' }, s.name, s.sub ? h('span', { class: 'sb' }, s.sub) : null),
-              s.line ? h('span', { class: 'ln' }, s.line) : null
-            );
-          })
-        )
+    var shelf = h('div', { class: 'ak-shelf' });
+    var chars = h('div', { class: 'ak-chars', 'aria-live': 'polite' });
+    orderedWorks().forEach(function (w, i) {
+      var b = h(
+        'button',
+        { class: 'ak-spine ' + (w.kind === 'verse' ? 'v' : 'p'), type: 'button', 'aria-pressed': 'false', style: { width: 76 + ((i * 7) % 5) * 4 + 'px' } },
+        h('span', { class: 't' }, w.t),
+        h('span', { class: 'a' }, w.a)
       );
-      var ls = App.world && App.world.litSlot ? App.world.litSlot(w.id) : null;
-      if (ls) sec.appendChild(ls);
-      return sec;
+      b.addEventListener('click', function () {
+        [].forEach.call(shelf.children, function (c) {
+          c.classList.remove('sel');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        b.classList.add('sel');
+        b.setAttribute('aria-pressed', 'true');
+        chars.textContent = '';
+        /* 해설지 자리는 사람들 뒤, 맨 끝에 */
+        w.seats
+          .filter(function (s) { return !s.notes; })
+          .concat(w.seats.filter(function (s) { return s.notes; }))
+          .forEach(function (s) {
+            chars.appendChild(h('a', { class: 'ak-char', href: '#/ask/' + s.id }, s.name));
+          });
+      });
+      shelf.appendChild(b);
     });
-    var foot = h('footer', { class: 'ak-foot' });
-    if (store.all().length) foot.appendChild(h('a', { class: 'ak-link', href: '#/rec' }, C.home.past));
-    foot.appendChild(
-      h(
-        'details',
-        { class: 'ak-more' },
-        h('summary', null, C.home.more),
-        h('span', { class: 'ak-olds' }, OLD.map(function (l) {
-          return h('a', { class: 'ak-link', href: l.href }, l.label);
-        }))
-      )
-    );
+    var foot = null;
     if (typeof A.roomSlot === 'function') {
       var slot = A.roomSlot();
-      if (slot) foot.appendChild(slot);
+      if (slot) foot = h('footer', { class: 'ak-foot' }, slot);
     }
-    mount(h('div', { class: 'ak-shell ak-home' }, h('div', { class: 'ak-top' }, brand()), h('h1', null, C.home.title), works, foot));
+    mount(h('div', { class: 'ak-home' }, siteHead(), h('h1', { class: 'ak-askq' }, C.home.q), shelf, chars, foot));
+  }
+
+  /* ───────── 서고 ───────── */
+  function shelfPage() {
+    setTitle(C.home.more);
+    var links = (App.nav && App.nav.shelf) || [];
+    mount(
+      page(
+        'ak-shelfpage',
+        [
+          h('h1', null, C.home.more),
+          h('ul', { class: 'ak-shelflist' }, links.map(function (l) {
+            return h('li', null, h('a', { href: l.href }, l.label));
+          }))
+        ]
+      )
+    );
   }
 
   /* ───────── 면접 ───────── */
+  function clip(t, n) {
+    t = String(t || '');
+    return t.length > n ? t.slice(0, n) + '…' : t;
+  }
   function room(seatId, query) {
     var info = A.seatInfo(seatId);
     if (!info) return replace('#/');
@@ -279,21 +268,17 @@
     var rec = store.open(seatId);
     var held = null;
     var busy = false;
+    var vis = A.visible(seatId); /* 이 자리가 알 수 있는 대목, 작품 차례대로 */
+    /* 처음 놓인 대목. 기록에는 남기지 않는 임시 문답으로 다룬다(앞뒤·다른 대목 단추가 같은 길로 쓴다) */
+    var introT = { intro: true, hits: seat.notes ? [] : (seat.intro || []).slice(), pi: [] };
 
     function setHeld(o) {
-      if (held && o && held.key === o.key) o = null; // 같은 문장을 다시 누르면 뗀다
+      if (held && o && held.key === o.key) o = null; // 같은 낱말을 다시 누르면 뗀다
       held = o;
-      if (o) {
-        markHold();
-        if (hint) {
-          hint.remove();
-          hint = null;
-        }
-      }
       paintHeld();
     }
     function paintHeld() {
-      var all = app.querySelectorAll('.ak-s');
+      var all = app.querySelectorAll('.ak-s, .ak-w');
       for (var i = 0; i < all.length; i++) {
         var on = !!held && all[i].dataset.key === held.key;
         all[i].classList.toggle('on', on);
@@ -302,40 +287,34 @@
       holdSlot.innerHTML = '';
       if (held) {
         holdSlot.appendChild(
-          h(
-            'div',
-            { class: 'ak-held' },
-            h('div', { class: 'tx' }, h('b', null, C.room.hold), h('span', null, rb(held))),
-            h('button', { type: 'button', 'aria-label': '×', onclick: function () { setHeld(null); ta.focus(); } }, '×')
-          )
+          h('button', { class: 'ak-chip', type: 'button', onclick: function () { setHeld(null); ta.focus(); } }, C.room.holdChip.replace('{w}', clip(held.text, 16)))
         );
       }
     }
 
-    var flash = h('div', { class: 'ak-flash', role: 'status' });
-    var hint = seenHold() ? null : h('p', { class: 'ak-hint' }, C.room.holdHint);
-    var endBtn = h('button', { class: 'ak-btn', type: 'button', onclick: finish }, C.room.end);
+    var endBtn = h('button', { class: 'ak-endbtn', type: 'button', onclick: finish }, C.room.end);
     var top = h(
       'div',
-      { class: 'ak-top' },
-      h('div', { class: 'grow' }, h('span', { class: 'ak-name' }, seat.name), h('span', { class: 'ak-wname' }, work.t)),
-      h('a', { class: 'ak-link', href: '#/read/' + work.id }, C.room.read),
+      { class: 'ak-bar' },
+      h('a', { class: 'ak-back', href: '#/' }, C.room.toWorks),
+      h('div', { class: 'ak-mid' }, h('span', { class: 'ak-name' }, seat.name), h('a', { class: 'ak-wname', href: '#/read/' + work.id }, work.t)),
       endBtn
     );
 
     var log = h('div', { class: 'ak-log', 'aria-live': 'polite', 'aria-relevant': 'additions' });
-    var holdSlot = h('div');
-    var ta = h('textarea', { rows: 2, placeholder: C.room.ph, 'aria-label': C.room.ph });
-    var send = h('button', { class: 'ak-btn solid', type: 'button', disabled: true }, C.room.ask);
-    var row = h('div', { class: 'row' });
+    var holdSlot = h('div', { class: 'ak-chiprow' });
+    var sug = h('div', { class: 'ak-sug' });
+    var ta = h('textarea', { rows: 1, placeholder: C.room.ph, 'aria-label': C.room.ph });
+    var send = h('button', { class: 'ak-send', type: 'button', disabled: true }, C.room.ask);
+    var row = h('div', { class: 'row' }, ta);
     var mic = null;
     var recog = null;
     if (SR) {
-      mic = h('button', { class: 'ak-btn line', type: 'button' }, C.room.voice);
+      mic = h('button', { class: 'ak-mic', type: 'button' }, C.room.voice);
       row.appendChild(mic);
     }
     row.appendChild(send);
-    var comp = h('div', { class: 'ak-comp' }, h('div', { class: 'ak-comp-in' }, flash, holdSlot, ta, row));
+    var comp = h('div', { class: 'ak-comp' }, h('div', { class: 'ak-comp-in' }, sug, holdSlot, row));
 
     /* 선생님 물음: 교실 방에 들어와 있으면 묻는 화면 맨 위에 붉은 줄의 물음과 답 칸 하나. 답하면 그 면접 기록에 "선생님 물음 + 답"으로 남고 이 자리는 사라진다.
        초점은 물음 칸에 그대로 둔다(학생이 눌러야 간다) */
@@ -402,7 +381,7 @@
       seat.notes.forEach(function (n, i) {
         if (idxs && idxs.indexOf(i) < 0) return;
         var li = h('li', null);
-        var s = h('span', { class: 'ak-s', role: 'button', tabindex: '0', title: C.room.hold, 'aria-pressed': 'false', dataset: { key: 'note:' + i } }, n);
+        var s = h('span', { class: 'ak-s', role: 'button', tabindex: '0', 'aria-pressed': 'false', dataset: { key: 'note:' + i } }, n);
         var fire = function () { setHeld({ key: 'note:' + i, pid: null, text: n }); };
         s.addEventListener('click', fire);
         s.addEventListener('keydown', function (ev) {
@@ -419,18 +398,15 @@
     if (seat.notes) {
       log.appendChild(h('p', { class: 'ak-notehead' }, C.room.noteHead));
       log.appendChild(noteList(null));
-      if (hint) log.appendChild(hint);
-    } else {
-      (seat.intro || []).forEach(function (pid, i) {
-        log.appendChild(leaf(work.id, pid, { hold: setHeld, pi: 0, join: i > 0, noLink: i < seat.intro.length - 1 }));
-      });
-      if (hint) log.appendChild(hint);
     }
 
     function shownIds() {
-      var ids = seat.notes ? [] : (seat.intro || []).slice();
+      var ids = introT.hits.slice();
       if (rec) rec.turns.forEach(function (t) { ids = ids.concat(t.hits); });
       return ids;
+    }
+    function persist(t) {
+      if (!t.intro && rec) store.save(rec);
     }
 
     /* 문답 하나. 물음 줄은 먼저 놓고, 작품의 대목은 찾은 뒤에 채운다 */
@@ -439,54 +415,114 @@
       box.appendChild(h('div', { class: 'ak-q' }, anchor ? h('span', { class: 'held' }, rb(anchor)) : null, q));
       return box;
     }
+    /* 대목 아래 단추 둘. 맨 마지막 문답에만 보인다(CSS) */
+    function acts(box, t) {
+      if (t.intro && t.hits.length >= vis.length) return null; // 시처럼 처음부터 다 놓인 것은 늘릴 것이 없다
+      return h(
+        'div',
+        { class: 'ak-acts2' },
+        h('button', { class: 'ak-act', type: 'button', onclick: function () { widen(box, t); } }, C.room.around),
+        h('button', { class: 'ak-act', type: 'button', onclick: function () { other(box, t); } }, C.room.other)
+      );
+    }
+    /* 앞뒤 대목: 놓인 대목의 바로 앞과 뒤를 더 놓는다 */
+    function widen(box, t) {
+      var ids = t.hits.slice();
+      var pis = ids.map(function (x, k) { return t.pi && t.pi[k] != null ? t.pi[k] : 0; });
+      var i = vis.indexOf(ids[0]);
+      var j = vis.indexOf(ids[ids.length - 1]);
+      var n0 = ids.length;
+      if (i > 0 && ids.indexOf(vis[i - 1]) < 0) { ids.unshift(vis[i - 1]); pis.unshift(0); }
+      if (j >= 0 && j < vis.length - 1 && ids.indexOf(vis[j + 1]) < 0) { ids.push(vis[j + 1]); pis.push(0); }
+      if (ids.length === n0) return;
+      t.hits = ids;
+      t.pi = pis;
+      t.last = false;
+      t.back = false;
+      persist(t);
+      fillTurn(box, t);
+    }
+    /* 다른 대목: 이 물음에 닿는 다음 대목, 없으면 아직 안 나온 대목 하나 */
+    function other(box, t) {
+      var seen = shownIds().concat(t.hits);
+      var ctx = { shown: seen, anchor: t.anchor ? { passageId: t.anchor.pid, text: t.anchor.text } : null, asked: [] };
+      Promise.resolve(t.q ? A.find(seatId, t.q, ctx) : null).then(
+        function (r) { return r; },
+        function () { return null; }
+      ).then(function (r) {
+        var ids = r && !r.blank ? r.hits.map(function (x) { return x.id; }).filter(function (id) { return seen.indexOf(id) < 0; }) : [];
+        if (!ids.length) {
+          var pool = vis.filter(function (id) { return seen.indexOf(id) < 0; });
+          if (!pool.length) pool = vis.filter(function (id) { return t.hits.indexOf(id) < 0; });
+          if (!pool.length) return;
+          ids = [pool[Math.floor(Math.random() * pool.length)]];
+        }
+        t.hits = [ids[0]];
+        t.pi = [0];
+        t.around = false;
+        t.back = false;
+        t.last = false;
+        t.blank = null;
+        t.notes = undefined;
+        persist(t);
+        fillTurn(box, t);
+      });
+    }
     function fillTurn(box, t) {
+      var old = box.querySelector('.ak-ans');
+      if (old) old.remove();
+      var ans = h('div', { class: 'ak-ans' });
+      box.appendChild(ans);
+      if (t.intro) {
+        t.hits.forEach(function (pid) { ans.appendChild(leaf(work.id, pid, { hold: setHeld })); });
+        var ia = t.hits.length ? acts(box, t) : null;
+        if (ia) ans.appendChild(ia);
+        return;
+      }
       /* b-exam(시험 말)·b-gap(따지는 말)은 작품의 빈자리 목록에 없는 엔진의 표시다 */
       var blank = t.blank ? blankOf(work, t.blank) || (t.blank === 'b-exam' || t.blank === 'b-gap' ? {} : null) : null;
       var picked = t.picked || [];
       if (t.notes && t.notes.length && seat.notes) {
-        box.appendChild(h('p', { class: 'ak-notehead' }, C.room.noteHead));
-        box.appendChild(noteList(t.notes));
+        ans.appendChild(h('p', { class: 'ak-notehead' }, C.room.noteHead));
+        ans.appendChild(noteList(t.notes));
         return;
       }
       if (t.back && t.hits.length) {
-        box.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.back));
-        box.appendChild(leaf(work.id, t.hits[0], { hold: setHeld, pi: t.pi && t.pi[0] != null ? t.pi[0] : 0, fold: true }));
-        box.appendChild(h('p', { class: 'ak-line' }, C.room.blank));
+        ans.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.back));
+        ans.appendChild(leaf(work.id, t.hits[0], { hold: setHeld }));
+        ans.appendChild(h('p', { class: 'ak-line' }, C.room.blank));
       } else if (t.hits.length) {
-        if (t.last) box.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.last));
-        if (t.around) box.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.around));
-        t.hits.forEach(function (pid, i) {
-          box.appendChild(leaf(work.id, pid, { hold: setHeld, pi: t.pi && t.pi[i] != null ? t.pi[i] : 0 }));
+        if (t.last) ans.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.last));
+        if (t.around) ans.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.around));
+        t.hits.forEach(function (pid) {
+          ans.appendChild(leaf(work.id, pid, { hold: setHeld }));
         });
       } else if (blank) {
-        box.appendChild(h('p', { class: 'ak-line' }, C.room.blank));
+        ans.appendChild(h('p', { class: 'ak-line' }, C.room.blank));
         if (blank.near) {
-          box.appendChild(h('p', { class: 'ak-notehead', style: { margin: '12px 0 0 14px' } }, C.room.near));
-          box.appendChild(leaf(work.id, blank.near, { hold: setHeld, pi: 0 }));
+          ans.appendChild(h('p', { class: 'ak-notehead ak-around' }, C.room.near));
+          ans.appendChild(leaf(work.id, blank.near, { hold: setHeld }));
         }
       } else if (!picked.length) {
-        box.appendChild(h('p', { class: 'ak-line' }, C.room.none));
+        ans.appendChild(h('p', { class: 'ak-line' }, C.room.none));
       }
       picked.forEach(function (pid) {
-        box.appendChild(leaf(work.id, pid, { hold: setHeld, pi: 0, tag: C.room.picked }));
+        ans.appendChild(leaf(work.id, pid, { hold: setHeld, tag: C.room.picked }));
       });
-      var pickBtn = null;
-      if (!blank) {
-        pickBtn = h(
-          'button',
-          {
-            class: 'ak-btn',
-            type: 'button',
-            onclick: function () {
-              go('#/read/' + work.id + '?pick=1&rec=' + rec.id + '&t=' + rec.turns.indexOf(t));
-            }
-          },
-          C.room.pick
+      /* 이전 판에서 적어 둔 읽기는 그대로 보인다(새로 적는 칸은 없다) */
+      if (t.reading && (t.gap || blank)) ans.appendChild(h('div', { class: 'ak-mine' }, h('span', { class: 'cap' }, C.rec.gaps), t.reading));
+      if (!blank && !t.hits.length && !picked.length) {
+        ans.appendChild(
+          h(
+            'div',
+            { class: 'ak-acts2 keep' },
+            h('button', { class: 'ak-act', type: 'button', onclick: function () { go('#/read/' + work.id + '?pick=1&rec=' + rec.id + '&t=' + rec.turns.indexOf(t)); } }, C.room.pick)
+          )
         );
+      } else if (t.hits.length) {
+        var a2 = acts(box, t);
+        if (a2) ans.appendChild(a2);
       }
-      /* 대목이 나온 답에도 처음부터 내 읽기를 적는 길이 있다: '이 대목이 아니다' 곁에 '작품이 말하지 않은 곳으로 남기기'(둘 다 같은 읽기 칸을 연다) */
-      var found = t.hits.length || picked.length;
-      box.appendChild(gapArea(t, !!blank, found ? C.room.gap : C.room.noneKeep, pickBtn, found && !blank ? C.room.noneKeep : null));
     }
     function renderTurn(t) {
       if (t.teacher) {
@@ -500,87 +536,40 @@
       return box;
     }
 
-    function gapArea(t, isBlank, label, pickBtn, label2) {
-      var wrap = h('div', { class: 'ak-gapwrap' });
-      var pair = label === C.room.noneKeep;
-      var editing = isBlank;
-      function paint() {
-        wrap.innerHTML = '';
-        var saved = isBlank ? !!t.reading : t.gap;
-        if (saved && !(isBlank && editing && !t.reading)) {
-          wrap.appendChild(h('div', { class: 'ak-mine' }, h('span', { class: 'cap' }, C.rec.gaps), t.reading || ''));
-          if (pickBtn) wrap.appendChild(h('div', { class: 'ak-tools', style: { marginLeft: '14px' } }, pickBtn));
-          return;
-        }
-        if (editing) {
-          var gta = h('textarea', { placeholder: C.room.gapPh, 'aria-label': C.room.gapPh });
-          gta.value = t.reading || '';
-          var keep = h(
-            'button',
-            {
-              class: 'ak-btn solid',
-              type: 'button',
-              onclick: function () {
-                var v = gta.value.trim();
-                if (isBlank && !v) return;
-                t.reading = v;
-                if (!isBlank) t.gap = true;
-                store.save(rec);
-                editing = false;
-                paint();
-              }
-            },
-            C.room.gapSave
-          );
-          if (isBlank) {
-            gta.addEventListener('input', function () {
-              t.reading = gta.value;
-              store.save(rec);
-            });
-          }
-          /* 물음 칸에 가리지 않게 */
-          gta.addEventListener('focus', function () {
-            setTimeout(function () { ensureVisible(gta.parentNode); }, 250);
-          });
-          wrap.appendChild(h('div', { class: 'ak-gapbox' }, gta, h('div', { class: 'row' }, keep)));
-          if (pickBtn) wrap.appendChild(h('div', { class: 'ak-tools', style: { marginLeft: '14px' } }, pickBtn));
-          return;
-        }
-        var row = h('div', { class: 'ak-tools' + (pair ? ' pair' : '') + (label === C.room.gap ? ' weak' : ''), style: { marginLeft: '14px' } });
-        var openEdit = function () {
-          editing = true;
-          paint();
-          /* 초점은 물음 칸에. 읽기 칸은 학생이 직접 눌러야 초점이 간다 */
-          if (!coarse) ta.focus();
-          ensureVisible(wrap);
-        };
-        row.appendChild(h('button', { class: 'ak-btn', type: 'button', onclick: openEdit }, label));
-        if (label2) row.appendChild(h('button', { class: 'ak-btn', type: 'button', onclick: openEdit }, label2));
-        if (pickBtn) row.appendChild(pickBtn);
-        wrap.appendChild(row);
-      }
-      paint();
-      return wrap;
+    if (!seat.notes) {
+      var ibox = h('section', { class: 'ak-blk' });
+      fillTurn(ibox, introT);
+      log.appendChild(ibox);
     }
-
     if (rec) rec.turns.forEach(function (t) { log.appendChild(renderTurn(t)); });
 
     /* 묻기 */
     function sync() {
       send.disabled = busy || !ta.value.trim();
     }
-    /* 물음 칸이 아래에 붙어 있으니, 그 위로 다 보이게 한다 */
-    function ensureVisible(el) {
-      var limit = window.innerHeight - comp.offsetHeight - 12;
-      var r = el.getBoundingClientRect();
-      var by = 0;
-      if (r.bottom > limit) by = r.bottom - limit;
-      if (r.top - by < 8) by = r.top - 8;
-      if (by) window.scrollBy({ top: by, behavior: reduced ? 'auto' : 'smooth' });
+    function fit() {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 128) + 'px';
+    }
+    /* 물음 보기: 물음이 하나도 없을 때만 */
+    function renderSug() {
+      sug.textContent = '';
+      if (rec && rec.turns.length) return;
+      ((A.seeds || {})[seatId] || []).forEach(function (q) {
+        sug.appendChild(
+          h('button', { class: 'ak-sugbtn', type: 'button', onclick: function () {
+            if (busy) return;
+            setHeld(null);
+            ta.value = q;
+            sync();
+            submit();
+          } }, q)
+        );
+      });
     }
     /* 새 문답: 물음 줄이 보이되, 끝이 물음 칸 위로 다 보이게 */
     function scrollTo(el) {
-      var top = el.getBoundingClientRect().top + window.pageYOffset - 12;
+      var top = el.getBoundingClientRect().top + window.pageYOffset - 72;
       var bottom = el.getBoundingClientRect().bottom + window.pageYOffset + 16;
       var y = Math.max(top, bottom - (window.innerHeight - comp.offsetHeight));
       window.scrollTo({ top: Math.max(0, y), behavior: reduced ? 'auto' : 'smooth' });
@@ -598,42 +587,47 @@
       var box = turnHead(q, anchor);
       log.appendChild(box);
       ta.value = '';
+      fit();
       held = null;
       paintHeld();
       sync();
       scrollTo(box);
-      A.find(seatId, q, ctx).then(
-        function (r) {
-          if (!rec) rec = store.add(seatId);
-          var t = {
-            q: q,
-            anchor: anchor,
-            hits: r.hits.map(function (x) { return x.id; }),
-            pi: r.hits.map(function (x) { return x.paraIdx && x.paraIdx.length ? x.paraIdx[0] : -1; }),
-            around: !!r.around,
-            blank: r.blank ? r.blank.id : null,
-            back: !!r.back,
-            last: !!r.last,
-            notes: r.notes && r.notes.length ? r.notes : undefined,
-            gap: false,
-            reading: ''
-          };
-          rec.turns.push(t);
-          store.save(rec);
-          fillTurn(box, t);
-          busy = false;
-          sync();
-          if (!coarse && (!document.activeElement || document.activeElement === document.body || document.activeElement === send)) ta.focus();
-          setTimeout(function () { scrollTo(box); }, 30);
-        },
-        function () {
-          busy = false;
-          sync();
-        }
-      );
+      /* 찾다가 실패해도(예외) 못 찾았을 때와 같은 안내가 나온다 */
+      function done(r) {
+        r = r || { hits: [], blank: null };
+        if (!rec) rec = store.add(seatId);
+        var t = {
+          q: q,
+          anchor: anchor,
+          hits: (r.hits || []).map(function (x) { return x.id; }),
+          pi: (r.hits || []).map(function (x) { return x.paraIdx && x.paraIdx.length ? x.paraIdx[0] : -1; }),
+          around: !!r.around,
+          blank: r.blank ? r.blank.id : null,
+          back: !!r.back,
+          last: !!r.last,
+          notes: r.notes && r.notes.length ? r.notes : undefined,
+          gap: false,
+          reading: ''
+        };
+        rec.turns.push(t);
+        store.save(rec);
+        fillTurn(box, t);
+        renderSug();
+        busy = false;
+        sync();
+        if (!coarse && (!document.activeElement || document.activeElement === document.body || document.activeElement === send)) ta.focus();
+        setTimeout(function () { scrollTo(box); }, 30);
+      }
+      var p;
+      try {
+        p = Promise.resolve(A.find(seatId, q, ctx));
+      } catch (e) {
+        p = Promise.reject(e);
+      }
+      p.then(done, function () { done(null); });
     }
     send.addEventListener('click', submit);
-    ta.addEventListener('input', sync);
+    ta.addEventListener('input', function () { sync(); fit(); });
     /* 마우스·키보드 기기: Enter 로 묻고 Shift+Enter 는 줄바꿈. 터치 기기: Enter 는 줄바꿈. 한글 조합 중에는 보내지 않는다 */
     ta.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
@@ -683,22 +677,17 @@
       });
     }
 
-    var emptyTimer = null;
+    /* 끝내기: 물음이 없으면 빈 기록을 만들지 않고 첫 화면으로 */
     function finish() {
-      if (!rec || !rec.turns.length) {
-        flash.textContent = C.room.empty;
-        clearTimeout(emptyTimer);
-        emptyTimer = setTimeout(function () { flash.textContent = ''; }, 2600);
-        return;
-      }
+      if (!rec || !rec.turns.length) return go('#/');
       rec.done = true;
       store.save(rec);
       go('#/rec/' + rec.id);
     }
-    onLeave(function () { clearTimeout(emptyTimer); });
 
-    mount(h('div', { class: 'ak-shell' }, top, tph, tbox, log, comp), !!rec);
+    mount(h('div', { class: 'ak-room' }, top, h('div', { class: 'ak-shell' }, tph, tbox, log), comp), !!rec);
     sync();
+    renderSug();
     if (rec && rec.turns.length) {
       var all = log.querySelectorAll('.ak-turn');
       var ti = parseInt((String(query || '').match(/(?:^|&)t=(\d+)/) || [])[1], 10);
@@ -729,15 +718,7 @@
         )
       );
     });
-    mount(
-      h(
-        'div',
-        { class: 'ak-shell ak-rec' },
-        h('div', { class: 'ak-top' }, brand()),
-        h('h1', null, C.home.past),
-        h('ul', { class: 'ak-list' }, items)
-      )
-    );
+    mount(page('ak-rec', [h('h1', null, C.home.past), h('ul', { class: 'ak-list' }, items)]));
   }
 
   function recPage(id) {
@@ -886,12 +867,10 @@
         onclick: function () {
           if (!delArmed) {
             delArmed = true;
-            delBtn.style.color = '#9a2f22';
-            delBtn.style.textDecorationColor = '#9a2f22';
+            delBtn.classList.add('armed');
             setTimeout(function () {
               delArmed = false;
-              delBtn.style.color = '';
-              delBtn.style.textDecorationColor = '';
+              delBtn.classList.remove('armed');
             }, 4000);
             return;
           }
@@ -903,10 +882,7 @@
     );
 
     mount(
-      h(
-        'div',
-        { class: 'ak-shell ak-rec' },
-        h('div', { class: 'ak-top' }, brand()),
+      page('ak-rec', [
         h('div', { class: 'ak-sign' }, h('span', null, C.rec.name)),
         h('h1', null, C.rec.title),
         h('p', { class: 'meta' }, n.name + (n.work ? ' · ' + n.work : '') + ' · ' + fmtDate(r.at)),
@@ -927,10 +903,10 @@
           { class: 'ak-acts' },
           h('button', { class: 'ak-btn solid', type: 'button', onclick: function () { window.print(); } }, C.rec.print),
           h('a', { class: 'ak-btn line', href: '#/ask/' + r.seat }, C.rec.again),
-          h('a', { class: 'ak-btn line', href: App.world ? '#/works' : '#/' }, C.rec.home),
+          h('a', { class: 'ak-btn line', href: '#/' }, C.rec.home),
           delBtn
         )
-      )
+      ])
     );
     void info;
   }
@@ -1055,18 +1031,29 @@
   }
 
   /* ───────── 길잡이 ───────── */
+  var seq = 0;
   function route() {
     leave();
+    var mine = ++seq;
     var raw = location.hash.replace(/^#/, '') || '/';
     var q = raw.indexOf('?');
     var path = q >= 0 ? raw.slice(0, q) : raw;
     var query = q >= 0 ? raw.slice(q + 1) : '';
     var parts = path.split('/').filter(Boolean).map(decodeURIComponent);
-    /* 만약에 놀이(App.world)가 있으면 먼저 본다. 첫 화면('#/')과 '#/w/…' 는 그쪽 것이고, 작품 목록은 '#/works' 다 */
     if (App.world && App.world.leave) App.world.leave();
     if (App.poem && App.poem.leave) App.poem.leave();
-    if (App.world && App.world.route && App.world.route(parts, query)) return;
-    if (App.poem && App.poem.route && App.poem.route(parts, query)) return;
+    /* 만약에('#/world', '#/w/…')와 눌러서 읽는 시('#/poem/…')는 자기 CSS 를 읽은 뒤에 그린다 */
+    if ((parts[0] === 'world' || (parts[0] === 'w' && parts[1])) && App.world && App.world.route) {
+      return loadCss('world.css').then(function () {
+        if (mine === seq && !App.world.route(parts, query)) replace('#/');
+      });
+    }
+    if (parts[0] === 'poem' && App.poem && App.poem.route) {
+      return loadCss('poem.css').then(function () {
+        if (mine === seq && !App.poem.route(parts, query)) replace('#/');
+      });
+    }
+    if (parts[0] === 'shelf') return shelfPage();
     if (parts[0] === 'works') return home();
     if (parts[0] === 'ask' && parts[1]) return room(parts[1], query);
     if (parts[0] === 'rec') return parts[1] ? recPage(parts[1]) : recList();
