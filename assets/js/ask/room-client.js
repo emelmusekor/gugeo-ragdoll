@@ -764,9 +764,11 @@
     }, 0);
   }
 
-  /* 서버가 있는 곳에서만 나타난다 */
+  /* 서버가 있는 곳에서만 나타난다.
+     입구를 내려 둔 상태(2026-12-17): 학생 화면에는 교실 방 칸을 두지 않는다. 선생님이 알려 준 ?room=<번호> 주소로 들어왔거나 이미 방에 들어가 있을 때만 나타난다. */
   A.roomSlot = function () {
     if (!root.document || apiBase() === null || typeof fetch !== 'function') return null;
+    if (!load() && !/[?&]room=\d{1,5}(?:&|#|$)/.test((root.location && root.location.search) || '')) return null;
     style();
     if (!load() && !open) {
       var m = /[?&]room=(\d{1,5})(?:&|#|$)/.exec((root.location && root.location.search) || '');

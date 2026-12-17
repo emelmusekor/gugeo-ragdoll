@@ -1,12 +1,12 @@
 /* 공통 메뉴: 묻기 · 자리 · 대화 · 내 목소리 · 국어 공책 + 접어 둔 `더 보기`(펼치면 나머지) + 휴대폰용 펼침 메뉴(☰).
    메뉴를 바꾸려면 아래 LINKS 만 고치면 됩니다(sub: true 는 `더 보기` 안).
-   첫 화면(index.html)의 서고 목록도 여기서 온다: App.nav.shelf = 만약에 · 눌러서 읽는 시 + LINKS(묻기 빼고). */
+   작품 화면(ask.html)의 서고 목록도 여기서 온다: App.nav.shelf = 만약에 · 눌러서 읽는 시 + LINKS(묻기 빼고). */
 (function () {
   var App = (window.App = window.App || {});
 
   /* 지금 보는 쪽과 해시 앞부분(routes)이 맞으면 그 메뉴가 켜진다 */
   var LINKS = [
-    { href: 'index.html#/', label: '묻기', page: 'index' },
+    { href: 'ask.html#/works', label: '묻기', page: 'ask' },
     { href: 'seat.html', label: '자리', page: 'seat' },
     { href: 'talk.html#/', label: '대화', page: 'talk', routes: ['', 's', 't', 'q', 'list', 'pair', 'interview', 'work', 'mock'] },
     { href: 'talk.html#/voice', label: '내 목소리', page: 'talk', routes: ['voice', 'notes'] },
@@ -109,7 +109,7 @@
     drawer.id = 'nav-drawer';
     drawer.hidden = true;
     var html = '<div class="nav-drawer-panel" role="dialog" aria-modal="true" aria-label="전체 메뉴">';
-    html += '<div class="nav-drawer-top"><a class="logo" href="index.html#/"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
+    html += '<div class="nav-drawer-top"><a class="logo" href="index.html"><span class="nav-cat"></span>' + App.esc((App.config && App.config.brand) || '국어하니') + '</a>';
     html += '<button type="button" class="nav-close" aria-label="메뉴 닫기">×</button></div><ul>';
     LINKS.forEach(function (l) {
       if (!l.sub) html += '<li><a href="' + l.href + '" data-nav="' + l.href + '"><b>' + App.esc(l.label) + '</b></a></li>';
@@ -176,12 +176,12 @@
     }, { passive: true });
   }
 
-  /* 서고 목록(index.html 의 #/shelf, 만약에·시 화면 바닥): 이름과 주소만 */
+  /* 서고 목록(ask.html 의 #/shelf, 만약에·시 화면 바닥): 이름과 주소만 */
   var SHELF = [
-    { href: 'index.html#/world', label: '만약에' },
-    { href: 'index.html#/poem/seosi', label: '눌러서 읽는 시' }
+    { href: 'ask.html#/world', label: '만약에' },
+    { href: 'ask.html#/poem/seosi', label: '눌러서 읽는 시' }
   ].concat(
-    LINKS.filter(function (l) { return l.page !== 'index'; }).map(function (l) {
+    LINKS.filter(function (l) { return l.page !== 'ask'; }).map(function (l) {
       return { href: l.href, label: l.label };
     })
   );
@@ -189,7 +189,7 @@
   App.nav = { links: LINKS, shelf: SHELF };
   document.addEventListener('DOMContentLoaded', function () {
     build();
-    /* 머리 줄이 있는 쪽에만(index.html 은 머리 줄이 없어 맨 위로 단추도 없다) */
+    /* 머리 줄이 있는 쪽에만(ask.html·index.html 은 머리 줄이 없어 맨 위로 단추도 없다) */
     if (document.querySelector('.site-head') && !document.body.classList.contains('book-page')) toTop();
   });
 })();

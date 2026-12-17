@@ -66,7 +66,7 @@
     return h(
       'header',
       { class: 'ak-site' },
-      h('a', { class: 'ak-brand', href: '#/' }, (App.config && App.config.brand) || '국어하니'),
+      h('a', { class: 'ak-brand', href: 'index.html' }, (App.config && App.config.brand) || '국어하니'),
       h('nav', { class: 'ak-menu' }, h('a', { href: '#/rec' }, C.home.mine), h('a', { href: '#/shelf' }, C.home.more))
     );
   }
@@ -296,7 +296,7 @@
     var top = h(
       'div',
       { class: 'ak-bar' },
-      h('a', { class: 'ak-back', href: '#/' }, C.room.toWorks),
+      h('a', { class: 'ak-back', href: '#/works' }, C.room.toWorks),
       h('div', { class: 'ak-mid' }, h('span', { class: 'ak-name' }, seat.name), h('a', { class: 'ak-wname', href: '#/read/' + work.id }, work.t)),
       endBtn
     );
@@ -903,7 +903,7 @@
           { class: 'ak-acts' },
           h('button', { class: 'ak-btn solid', type: 'button', onclick: function () { window.print(); } }, C.rec.print),
           h('a', { class: 'ak-btn line', href: '#/ask/' + r.seat }, C.rec.again),
-          h('a', { class: 'ak-btn line', href: '#/' }, C.rec.home),
+          h('a', { class: 'ak-btn line', href: '#/works' }, C.rec.home),
           delBtn
         )
       ])

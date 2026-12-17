@@ -976,6 +976,8 @@
           h('div', { class: 'rm-path', 'aria-label': C.code },
             h('span', { class: 'rm-host', id: 'rm-host' }, location.host),
             h('span', { class: 'rm-arr', 'aria-hidden': 'true' }, '›'),
+            h('span', { class: 'rm-via', id: 'rm-works' }, A.copyRoom.join.works),
+            h('span', { class: 'rm-arr', 'aria-hidden': 'true' }, '›'),
             h('span', { class: 'rm-via', id: 'rm-via' }, A.copyRoom.join.open),
             h('span', { class: 'rm-arr', 'aria-hidden': 'true' }, '›'),
             h('div', { class: 'rm-code', id: 'rm-code' }, st.room.code)),

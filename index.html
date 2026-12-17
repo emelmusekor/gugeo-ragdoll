@@ -1,61 +1,59 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>국어하니</title>
-    <script>
-      /* 예전 화면의 주소는 그 화면으로 넘긴다: 자리 → seat.html, 대화 → talk.html */
-      if (/^#\/seat(\/|\?|$)/.test(location.hash)) location.replace('seat.html' + location.hash);
-      else if (/^#\/(t|s|interview|voice|work|list|pair|q|mock|notes)(\/|\?|$)/.test(location.hash)) location.replace('talk.html' + location.hash);
-    </script>
-    <meta name="description" content="작품 속 사람을 앉혀 놓고 캐묻는다. 대답은 작품에 적힌 말뿐이다." />
-    <link rel="canonical" href="https://korean-hani.pages.dev/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="국어하니" />
-    <meta property="og:url" content="https://korean-hani.pages.dev/" />
-    <meta property="og:image" content="https://korean-hani.pages.dev/assets/img/og.png" />
-    <meta property="og:site_name" content="국어하니" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F6F7F4" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
-    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/base.css" />
-    <link rel="stylesheet" href="assets/css/ask.css" />
-    <!-- world.css(만약에)와 poem.css(눌러서 읽는 시)는 그 화면으로 갈 때 ask/app.js 가 읽는다 -->
-  </head>
-  <body class="ak-body">
-    <div id="app"></div>
-
-    <script src="assets/js/core/config.js"></script>
-    <script src="assets/js/core/dom.js"></script>
-    <script src="assets/js/core/nav.js"></script>
-    <script src="assets/js/ask/works.js"></script>
-    <script src="assets/js/ask/works-2.js"></script>
-    <script src="assets/js/ask/works-3.js"></script>
-    <script src="assets/js/ask/copy.js"></script>
-    <script src="assets/js/ask/seeds.js"></script>
-    <script src="assets/js/ask/engine.js"></script>
-    <script src="assets/js/ask/remote.js"></script>
-    <script src="assets/js/ask/store.js"></script>
-    <script src="assets/js/ask/copy-room.js"></script>
-    <script src="assets/js/ask/room-client.js"></script>
-    <script src="assets/js/world/lines.js"></script>
-    <script src="assets/js/world/lines-poke.js"></script>
-    <script src="assets/js/world/lines-hook.js"></script>
-    <script src="assets/js/world/lines-lit.js"></script>
-    <script src="assets/js/world/engine.js"></script>
-    <script src="assets/js/world/words.js"></script>
-    <script src="assets/js/world/store.js"></script>
-    <script src="assets/js/world/draw.js"></script>
-    <script src="assets/js/world/poke.js"></script>
-    <script src="assets/js/world/app.js"></script>
-    <script src="assets/js/poem/lines.js"></script>
-    <script src="assets/js/poem/app.js"></script>
-    <script src="assets/js/ask/app.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<script>
+  /* 예전 주소는 그 화면으로 넘긴다(뒤로 가기가 막히지 않게 replace).
+     자리 → seat.html, 옛 대화 → talk.html, 작품·묻기·기록·읽기·시·서고·만약에와 교실 방(?room=) → ask.html */
+  (function away() {
+    if (!away.on) { away.on = 1; addEventListener('hashchange', away); }
+    var hs = location.hash, q = location.search;
+    if (/^#\/seat(\/|\?|$)/.test(hs)) location.replace('seat.html' + hs);
+    else if (/^#\/(t|s|interview|voice|work|list|pair|q|mock|notes)(\/|\?|$)/.test(hs)) location.replace('talk.html' + hs);
+    else if (/^#\/(works|ask|rec|read|poem|shelf|world|w)(\/|\?|$)/.test(hs) || /[?&]room=/.test(q)) location.replace('ask.html' + q + hs);
+  })();
+</script>
+<title>국어하니 · 넘겨 보는 문학</title>
+<meta name="description" content="판을 골라 문학을 손으로 즐긴다. 북 박자에 맞춰 시를 두드리고, 빈칸에 말을 골라 장면을 바꾸고, 소설 속 인물과 말을 주고받는다.">
+<link rel="canonical" href="https://korean-hani.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="국어하니 · 넘겨 보는 문학">
+<meta property="og:description" content="북 박자에 맞춰 시를 두드리고, 빈칸에 말을 골라 장면을 바꾸고, 소설 속 인물과 말을 주고받는다.">
+<meta property="og:url" content="https://korean-hani.pages.dev/">
+<meta property="og:image" content="https://korean-hani.pages.dev/assets/img/og-pan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="국어하니">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pan-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pan-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pan-brush.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/pan.css">
+</head>
+<body class="at-list">
+<div class="ui" id="ui">
+  <button id="bMenu" aria-label="메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button id="bSnd" aria-label="소리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  <button id="bBox" aria-label="모은 카드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="3" width="13" height="16"/><path d="M4 7v14h12"/></svg><span class="n" id="nBox"></span></button>
+</div>
+<nav class="menu" id="menu" hidden><a href="ask.html#/works">작품</a><a href="ask.html#/rec">내 기록</a><a href="ask.html#/shelf">서고</a></nav>
+<div class="list" id="list">
+  <header class="top" id="top">
+    <div class="r1"><h1 class="brand">국어하니</h1><button class="any" id="bAny" type="button">아무거나</button></div>
+    <div class="r2" id="filt" role="group" aria-label="노는 방법"><button type="button" data-k="" aria-pressed="true">모두</button><button type="button" data-k="beat" aria-pressed="false">박자 타기</button><button type="button" data-k="next" aria-pressed="false">다음 말</button><button type="button" data-k="reply" aria-pressed="false">받아치기</button></div>
+  </header>
+  <main class="wall" id="wall"></main>
+</div>
+<div id="deck" hidden></div>
+<nav class="bar" id="bar" aria-label="판 넘기기" hidden><button type="button" id="bPrev"><span aria-hidden="true">‹</span> 이전</button><button type="button" id="bList">목록</button><button type="button" id="bNext">다음 <span aria-hidden="true">›</span></button></nav>
+<div class="box" id="box" hidden><button class="x" id="boxX" aria-label="닫기"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path d="M4 4l16 16M20 4L4 20"/></svg></button><div id="boxList"></div></div>
+<div class="sheet" id="sheet" hidden><input id="inp" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="내가 쓰기"><button class="btn fill" id="inpOk">넣기</button></div>
+<script src="assets/js/pan/data.js"></script>
+<script src="assets/js/pan/app.js"></script>
+</body>
 </html>

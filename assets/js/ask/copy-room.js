@@ -7,6 +7,7 @@
   App.ask.copyRoom = {
     /* 학생 쪽: 첫 화면 맨 아래 작은 줄 */
     join: {
+      works: '작품',
       open: '교실 방',
       code: '방 번호',
       name: '이름',
