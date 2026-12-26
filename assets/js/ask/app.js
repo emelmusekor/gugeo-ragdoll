@@ -305,6 +305,11 @@
     var holdSlot = h('div', { class: 'ak-chiprow' });
     var sug = h('div', { class: 'ak-sug' });
     var ta = h('textarea', { rows: 1, placeholder: C.room.ph, 'aria-label': C.room.ph });
+    /* 쓰던 물음은 작품을 읽고 오거나 새로 고쳐도 남는다(이 탭에서만). 보내면 지운다 */
+    var draftKey = 'hani.v1.ask.draft.' + seatId;
+    try {
+      ta.value = sessionStorage.getItem(draftKey) || '';
+    } catch (e) {}
     var send = h('button', { class: 'ak-send', type: 'button', disabled: true }, C.room.ask);
     var row = h('div', { class: 'row' }, ta);
     var mic = null;
@@ -546,6 +551,10 @@
     /* 묻기 */
     function sync() {
       send.disabled = busy || !ta.value.trim();
+      try {
+        if (ta.value) sessionStorage.setItem(draftKey, ta.value);
+        else sessionStorage.removeItem(draftKey);
+      } catch (e) {}
     }
     function fit() {
       ta.style.height = 'auto';
@@ -559,10 +568,13 @@
         sug.appendChild(
           h('button', { class: 'ak-sugbtn', type: 'button', onclick: function () {
             if (busy) return;
+            var mine = ta.value; /* 쓰던 물음은 칸에 그대로 둔다 */
             setHeld(null);
             ta.value = q;
-            sync();
             submit();
+            ta.value = mine;
+            fit();
+            sync();
           } }, q)
         );
       });
@@ -687,6 +699,7 @@
 
     mount(h('div', { class: 'ak-room' }, top, h('div', { class: 'ak-shell' }, tph, tbox, log), comp), !!rec);
     sync();
+    fit();
     renderSug();
     if (rec && rec.turns.length) {
       var all = log.querySelectorAll('.ak-turn');
@@ -718,7 +731,7 @@
         )
       );
     });
-    mount(page('ak-rec', [h('h1', null, C.home.past), h('ul', { class: 'ak-list' }, items)]));
+    mount(page('ak-rec', [h('h1', null, C.home.past), items.length ? h('ul', { class: 'ak-list' }, items) : h('p', { class: 'ak-line' }, C.home.none)]));
   }
 
   function recPage(id) {
@@ -868,14 +881,16 @@
           if (!delArmed) {
             delArmed = true;
             delBtn.classList.add('armed');
+            delBtn.textContent = C.rec.delAsk;
             setTimeout(function () {
               delArmed = false;
               delBtn.classList.remove('armed');
+              delBtn.textContent = C.rec.del;
             }, 4000);
             return;
           }
           store.remove(r.id);
-          go('#/');
+          go('#/rec');
         }
       },
       C.rec.del

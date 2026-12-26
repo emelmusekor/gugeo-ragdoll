@@ -328,7 +328,7 @@
 
     var startBtn = h('button', { type: 'button', class: 'tk-start', onclick: start }, '시작');
     var mic = h('button', { type: 'button', class: 'tk-mic', 'data-s': 'hani', 'aria-label': '말하기', onclick: onMic, html: MIC + '<i class="ring"></i>' });
-    var typeBox = h('textarea', { class: 'tk-text', rows: 2, placeholder: '여기에 써요', 'aria-label': '내 말', onkeydown: function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendText(); } } });
+    var typeBox = h('textarea', { class: 'tk-text', rows: 2, placeholder: '여기에 써요', 'aria-label': '내 말', onkeydown: function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); sendText(); } } });
     var sendBtn = h('button', { type: 'button', class: 'tk-send', onclick: sendText, 'aria-label': '보내기' }, '보내기');
     var typeForm = h('div', { class: 'tk-type', hidden: true }, typeBox, sendBtn);
     var ctl = h('div', { class: 'tk-ctl' }, modeBox, startBtn, mic, typeForm);

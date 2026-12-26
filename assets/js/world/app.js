@@ -2028,9 +2028,11 @@
         if (!armed) {
           armed = true;
           del.classList.add('armed');
+          del.textContent = C.page.delAsk;
           later(function () {
             armed = false;
             del.classList.remove('armed');
+            del.textContent = C.page.del;
           }, 4000);
           return;
         }

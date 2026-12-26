@@ -273,7 +273,7 @@
           )
         );
       });
-      wrap.appendChild(ul.childNodes.length ? ul : h('p', { class: 'vc-empty' }, '—'));
+      wrap.appendChild(ul.childNodes.length ? ul : h('p', { class: 'vc-empty' }, '아직 나눈 대화가 없어요.'));
 
       wrap.appendChild(oldBlock());
       wrap.appendChild(backupTools(draw));
@@ -320,7 +320,7 @@
         });
         wrap.innerHTML = '';
         if (!c) {
-          wrap.appendChild(h('p', { class: 'vc-empty' }, '—'));
+          wrap.appendChild(h('p', { class: 'vc-empty' }, '대화를 찾을 수 없어요.'));
           wrap.appendChild(h('a', { class: 'vc-back', href: '#/voice' }, '내 목소리'));
           return;
         }

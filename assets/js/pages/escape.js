@@ -1477,7 +1477,7 @@
         if (p.answer.some(function (a) { return a.replace(/\s+/g, '') === v; })) { beep('ok'); input.classList.add('right'); success(); }
         else fail('‘' + v + '’은(는) 아니에요. 힌트를 써 봐도 좋아요.');
       };
-      input.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') check(); });
+      input.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) check(); });
     } else if (p.kind === 'order') {
       var picked = [];
       var order = App.shuffleDifferent(p.items);
